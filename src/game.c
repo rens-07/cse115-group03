@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "auth.h"
 #include "game.h"
 #include "word.h"
 
@@ -135,6 +136,15 @@ int is_sameLetter(const char alp1, const char alp2)
     unsigned int ui_ch2 = (unsigned int)alp2;
     if (ui_ch1 == ui_ch2)   return 1;
     return 0;
+}
+
+int start_game_with_login(void) {
+    User current_user;
+
+    if (!handle_login_interface(&current_user)) {
+        return 0;
+    }
+    return 1;
 }
 
 
