@@ -17,5 +17,6 @@ int is_sameLetter(const char, const char);
 void clear_screen(void);
 
 void print_hangman(void);
+int start_game_with_login(void);
 
 #endif
