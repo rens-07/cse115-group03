@@ -16,12 +16,7 @@ Vector2 mouse_location;
 int main(void)
 {
     srand((unsigned int)time(NULL));
-    // word_selector();
-
-    
-    // if (!start_game_with_login()) {
-    //     return 0;
-    // }
+    word_selector();
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HANGMAN");
 
@@ -38,7 +33,7 @@ int main(void)
         BeginDrawing();
 
         page_selector();
-        
+
         EndDrawing();
     }
 
