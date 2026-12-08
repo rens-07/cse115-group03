@@ -11,11 +11,19 @@ int hovered;
 Color button_color  = (Color){36,  50,  73,  255};
 Color insert_txt    = (Color){166, 184, 203, 255};
 Color hovered_color = (Color){230, 166, 50,  255};
-Color background    = (Color){16,  24,  42,  255};  
+Color background    = (Color){16,  24,  42,  255};
 Color text_box      = (Color){83,  100, 123, 255};
 Color top_left      = (Color){83,  100, 123, 255};
-Color bottom_right  = (Color){220, 227, 237, 255}; 
+Color bottom_right  = (Color){220, 227, 237, 255};
 
+// --- Auth & Form State ---
+static char gui_username[50] = "";
+static char gui_password[50] = "";
+static char gui_confirm_pw[50] = "";
+static int gui_active_field = 0; // 0: none, 1: username, 2: password, 3: confirm_password
+static char gui_auth_msg[128] = "";
+
+// --- Game Interface State ---
 static char gui_target_word[128] = "";
 static char gui_display_word[128] = "";
 static int gui_guessed[26] = {0};
@@ -26,6 +34,75 @@ static int gui_active = 0;
 static int gui_status = 0;      // 0: playing, 1: win, -1: lose
 static int gui_stats_saved = 0;
 static char gui_notice[128] = "Type A-Z on your keyboard to guess a letter.";
+
+static void gui_clear_auth_inputs(void)
+{
+    memset(gui_username, 0, sizeof(gui_username));
+    memset(gui_password, 0, sizeof(gui_password));
+    memset(gui_confirm_pw, 0, sizeof(gui_confirm_pw));
+    gui_active_field = 0;
+    gui_auth_msg[0] = '\0';
+}
+
+static void gui_read_text_input(char *buf, int max_len)
+{
+    int ch = GetCharPressed();
+    while (ch > 0)
+    {
+        if (ch >= 32 && ch <= 126 && ch != ' ')
+        {
+            int len = (int)strlen(buf);
+            if (len < max_len - 1)
+            {
+                buf[len] = (char)ch;
+                buf[len + 1] = '\0';
+            }
+        }
+        ch = GetCharPressed();
+    }
+
+    if (IsKeyPressed(KEY_BACKSPACE))
+    {
+        int len = (int)strlen(buf);
+        if (len > 0)
+        {
+            buf[len - 1] = '\0';
+        }
+    }
+}
+
+static void gui_draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int mask_stars)
+{
+    char shown[64] = "";
+    if (value[0] == '\0')
+    {
+        snprintf(shown, sizeof(shown), "%s", placeholder);
+    }
+    else if (mask_stars)
+    {
+        int len = (int)strlen(value);
+        if (len >= (int)sizeof(shown)) len = (int)sizeof(shown) - 1;
+        for (int i = 0; i < len; i++) shown[i] = '*';
+        shown[len] = '\0';
+    }
+    else
+    {
+        snprintf(shown, sizeof(shown), "%s", value);
+    }
+
+    Color box_col = is_active ? (Color){105, 128, 158, 255} : text_box;
+    DrawRectangleRounded(box, 0.27f, 73, box_col);
+    if (is_active)
+    {
+        DrawRectangleRoundedLines(box, 0.27f, 73, hovered_color);
+    }
+
+    float font_size = 27.0f;
+    Color txt_col = (value[0] == '\0') ? insert_txt : RAYWHITE;
+    DrawTextEx(text, shown,
+        (Vector2){box.x + 17, box.y + (box.height - font_size) / 2.0f},
+        font_size, 1, txt_col);
+}
 
 static void gui_reset_game(void)
 {
@@ -161,19 +238,22 @@ void page_selector(void)
     switch (PAGE_WINDOW)
     {
         case HOME:
-            home_page(); 
+            home_page();
             break;
         case LOGIN:
             login_page();
-            break; 
+            break;
         case REGISTRATION:
             registration_page();
-            break; 
+            break;
         case MAIN_MENU:
             main_menu();
             break;
         case GAME_INTERFACE:
             game_interface();
+            break;
+        case STATS_PAGE:
+            stats_page();
             break;
     }
 }
@@ -181,18 +261,33 @@ void page_selector(void)
 void home_page(void)
 {
     int x = (SCREEN_WIDTH  - 470) / 2;
-    int y = (SCREEN_HEIGHT - 320) / 2;
+    int y = (SCREEN_HEIGHT - 440) / 2;
 
-    Rectangle login         = {x, y,       470, 130};
-    Rectangle registration  = {x, y + 170, 470, 130};
+    Rectangle login        = {x, y,       470, 120};
+    Rectangle registration = {x, y + 150, 470, 120};
+    Rectangle guest        = {x, y + 300, 470, 120};
 
-    draw_button(login, "LOGIN", 99, title);
-    draw_button(registration, "REGISTRATION", 60, title);
+    Color guest_btn_col = (Color){85, 185, 169, 255};
 
-    if (CheckCollisionPointRec(mouse_location, login))   
+    draw_button(login, "LOGIN", 85, title);
+    draw_button(registration, "REGISTRATION", 56, title);
+    draw_button_ex(guest, guest_btn_col, "GUEST MODE", 64, title, RAYWHITE);
+
+    if (CheckCollisionPointRec(mouse_location, login))
+    {
+        gui_clear_auth_inputs();
         PAGE_WINDOW = LOGIN;
+    }
     if (CheckCollisionPointRec(mouse_location, registration))
+    {
+        gui_clear_auth_inputs();
         PAGE_WINDOW = REGISTRATION;
+    }
+    if (CheckCollisionPointRec(mouse_location, guest))
+    {
+        stats_begin_session("Guest", 1);
+        PAGE_WINDOW = MAIN_MENU;
+    }
 }
 
 void login_page(void)
@@ -205,23 +300,50 @@ void login_page(void)
     Rectangle enter     = {x + 500, y + 180, 200, 70};
     Rectangle back      = {x,       y + 180, 200, 70};
 
-    Color back_button   = (Color){235, 239, 243, 255};
-    Color enter_button  = (Color){85,  185, 169, 255};
+    Color back_button  = (Color){235, 239, 243, 255};
+    Color enter_button = (Color){85,  185, 169, 255};
 
-    DrawTextEx(title, "Login",
-        (Vector2){310, 110},
-        108, 3, RAYWHITE);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        Vector2 m = GetMousePosition();
+        if (CheckCollisionPointRec(m, user_name)) gui_active_field = 1;
+        else if (CheckCollisionPointRec(m, password)) gui_active_field = 2;
+        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) gui_active_field = 0;
+    }
 
-    draw_text_box(user_name, "ENTER USER NAME");
-    draw_text_box(password, "ENTER PASSOWORD");
+    if (gui_active_field == 1) gui_read_text_input(gui_username, (int)sizeof(gui_username));
+    if (gui_active_field == 2) gui_read_text_input(gui_password, (int)sizeof(gui_password));
+
+    DrawTextEx(title, "Login", (Vector2){310, 110}, 108, 3, RAYWHITE);
+
+    gui_draw_input_box(user_name, gui_username, "ENTER USER NAME", gui_active_field == 1, 0);
+    gui_draw_input_box(password,  gui_password,  "ENTER PASSWORD",  gui_active_field == 2, 1);
+
+    if (gui_auth_msg[0] != '\0')
+    {
+        DrawTextEx(text, gui_auth_msg, (Vector2){(float)x, (float)(y + 270)}, 26, 1, RED);
+    }
 
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
     draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, enter))
-        PAGE_WINDOW = MAIN_MENU;
+    {
+        if (gui_username[0] == '\0' || gui_password[0] == '\0')
+        {
+            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "Username and password are required.");
+        }
+        else
+        {
+            stats_begin_session(gui_username, 0);
+            PAGE_WINDOW = MAIN_MENU;
+        }
+    }
     if (CheckCollisionPointRec(mouse_location, back))
+    {
+        gui_clear_auth_inputs();
         PAGE_WINDOW = HOME;
+    }
 }
 
 void registration_page(void)
@@ -229,30 +351,63 @@ void registration_page(void)
     int x = (SCREEN_WIDTH  - 700) / 2;
     int y = (SCREEN_HEIGHT - 250) / 2;
 
-    Rectangle user_name         = {x,       y,       700, 70};
-    Rectangle password          = {x,       y + 90,  700, 70};
-    Rectangle confirm_password  = {x,       y + 180, 700, 70};
-    Rectangle enter             = {x + 500, y + 270, 200, 70};
-    Rectangle back              = {x,       y + 270, 200, 70};
-    
-    Color back_button   = (Color){235, 239, 243, 255};
-    Color enter_button  = (Color){85, 185, 169, 255};
+    Rectangle user_name        = {x,       y,       700, 70};
+    Rectangle password         = {x,       y + 90,  700, 70};
+    Rectangle confirm_password = {x,       y + 180, 700, 70};
+    Rectangle enter            = {x + 500, y + 270, 200, 70};
+    Rectangle back             = {x,       y + 270, 200, 70};
 
-    DrawTextEx(title, "Registration",
-        (Vector2){110, 110},
-        108, 3, RAYWHITE);
+    Color back_button  = (Color){235, 239, 243, 255};
+    Color enter_button = (Color){85,  185, 169, 255};
 
-    draw_text_box(user_name, "ENTER USER NAME");
-    draw_text_box(password, "ENTER PASSWORD");
-    draw_text_box(confirm_password, "CONFIRM PASSWORD");
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        Vector2 m = GetMousePosition();
+        if (CheckCollisionPointRec(m, user_name)) gui_active_field = 1;
+        else if (CheckCollisionPointRec(m, password)) gui_active_field = 2;
+        else if (CheckCollisionPointRec(m, confirm_password)) gui_active_field = 3;
+        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) gui_active_field = 0;
+    }
+
+    if (gui_active_field == 1) gui_read_text_input(gui_username,   (int)sizeof(gui_username));
+    if (gui_active_field == 2) gui_read_text_input(gui_password,   (int)sizeof(gui_password));
+    if (gui_active_field == 3) gui_read_text_input(gui_confirm_pw, (int)sizeof(gui_confirm_pw));
+
+    DrawTextEx(title, "Registration", (Vector2){110, 110}, 108, 3, RAYWHITE);
+
+    gui_draw_input_box(user_name,        gui_username,   "ENTER USER NAME",  gui_active_field == 1, 0);
+    gui_draw_input_box(password,         gui_password,   "ENTER PASSWORD",   gui_active_field == 2, 1);
+    gui_draw_input_box(confirm_password, gui_confirm_pw, "CONFIRM PASSWORD", gui_active_field == 3, 1);
+
+    if (gui_auth_msg[0] != '\0')
+    {
+        DrawTextEx(text, gui_auth_msg, (Vector2){(float)x, (float)(y + 360)}, 26, 1, RED);
+    }
 
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
     draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, enter))
-        PAGE_WINDOW = LOGIN;
+    {
+        if (gui_username[0] == '\0' || gui_password[0] == '\0')
+        {
+            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "Please fill out username and password.");
+        }
+        else if (strcmp(gui_password, gui_confirm_pw) != 0)
+        {
+            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "Passwords do not match!");
+        }
+        else
+        {
+            stats_begin_session(gui_username, 0);
+            PAGE_WINDOW = MAIN_MENU;
+        }
+    }
     if (CheckCollisionPointRec(mouse_location, back))
+    {
+        gui_clear_auth_inputs();
         PAGE_WINDOW = HOME;
+    }
 }
 
 void main_menu(void)
@@ -262,24 +417,41 @@ void main_menu(void)
     int x = (SCREEN_WIDTH  - 1300) / 2;
     int y = (SCREEN_HEIGHT - 250)  / 2;
 
-    Rectangle play   = {x,  y,    250, 130};
-    Rectangle logout = {30, 800,  160, 60};
-    
-    Color logout_button = (Color){235, 239, 243, 255};
+    Rectangle play   = {x,  y,       250, 120};
+    Rectangle stats  = {x,  y + 145, 250, 110};
+    Rectangle logout = {30, 800,     160, 60};
 
-    DrawTextEx(title, "HANGMAN",
-        (Vector2){100, 77},
-        160, 17, RAYWHITE);
-    
+    Color logout_button = (Color){235, 239, 243, 255};
+    Color stats_button  = (Color){85,  185, 169, 255};
+
+    DrawTextEx(title, "HANGMAN", (Vector2){100, 77}, 160, 17, RAYWHITE);
+
     game_menu_ui_01();
 
-    draw_button(play, "PLAY", 80, title);
+    draw_button(play, "PLAY", 76, title);
+    draw_button_ex(stats, stats_button, "STATS", 54, title, RAYWHITE);
     draw_button_ex(logout, logout_button, "LOGOUT", 36, title, BLACK);
 
-    if (CheckCollisionPointRec(mouse_location, play))   
+    if (CheckCollisionPointRec(mouse_location, play))
         PAGE_WINDOW = GAME_INTERFACE;
+    if (CheckCollisionPointRec(mouse_location, stats))
+        PAGE_WINDOW = STATS_PAGE;
     if (CheckCollisionPointRec(mouse_location, logout))
         PAGE_WINDOW = HOME;
+}
+
+void stats_page(void)
+{
+    int back_clicked = 0;
+    Color card_bg = (Color){36, 50, 73, 255};
+    Color accent  = (Color){85, 185, 169, 255};
+
+    render_stats_view(mouse_location, SCREEN_WIDTH, SCREEN_HEIGHT, card_bg, accent, &back_clicked);
+
+    if (back_clicked)
+    {
+        PAGE_WINDOW = MAIN_MENU;
+    }
 }
 
 void game_interface(void)
@@ -370,9 +542,9 @@ void draw_text_box(Rectangle box, const char* label)
     DrawRectangleRounded(
         box, 0.27f, 73, text_box
     );
-    DrawTextEx(text, label, 
+    DrawTextEx(text, label,
         (Vector2){
-            box.x + 17, 
+            box.x + 17,
             box.y + (box.height - font_size) / 2},
         font_size, 1, insert_txt);
 }
@@ -389,14 +561,14 @@ void draw_button(Rectangle button, const char* label, int font_size, Font font)
                 : button_color;
 
     DrawRectangleRounded(button, 0.7f, 73, btn_color);
-    DrawTextEx(font, label, 
+    DrawTextEx(font, label,
         (Vector2){
             button.x + (button.width - text_size.x) / 2,
             button.y + (button.height - text_size.y) / 2},
         font_size, 1, RAYWHITE);
 }
 
-void draw_button_ex(Rectangle button, Color btn_color, const char* label, 
+void draw_button_ex(Rectangle button, Color btn_color, const char* label,
     int font_size, Font font, Color font_color)
 {
     Vector2 text_size, mouse;
@@ -408,7 +580,7 @@ void draw_button_ex(Rectangle button, Color btn_color, const char* label,
                 : btn_color;
 
     DrawRectangleRounded(button, 0.7f, 73, btn_color);
-    DrawTextEx(font, label, 
+    DrawTextEx(font, label,
         (Vector2){
             button.x + (button.width - text_size.x) / 2,
             button.y + (button.height - text_size.y) / 2},
@@ -427,27 +599,27 @@ void retro_text_box(Rectangle box)
     int i, x, y, n = 7;
     Vector2 start_pos, end_pos;
     double k = 5.0 / n;
-    for (i = 0; i <= n; ++i)    
+    for (i = 0; i <= n; ++i)
     {
         x = box.x, y = box.y + i;
         start_pos = (Vector2){x, y};
         end_pos   = (Vector2){x + box.width - k * i, y};
-        DrawLineEx(start_pos, end_pos, 1, top_left); 
+        DrawLineEx(start_pos, end_pos, 1, top_left);
     }
-    for (i = 0; i <= n; ++i)    
+    for (i = 0; i <= n; ++i)
     {
         x = box.x + i, y = box.y;
         start_pos = (Vector2){x, y};
         end_pos   = (Vector2){x, y + box.height - k * i};
-        DrawLineEx(start_pos, end_pos, 1, top_left); 
+        DrawLineEx(start_pos, end_pos, 1, top_left);
     }
     Color line = (Color){143, 160, 190, 255};
     DrawLineEx(
-        (Vector2){box.x + n, box.y + box.height - 5}, 
+        (Vector2){box.x + n, box.y + box.height - 5},
         (Vector2){box.x + box.width - 5, box.y + box.height - 5},
         3.0f, line);
     DrawLineEx(
-        (Vector2){box.x + box.width - 5, box.y + n}, 
+        (Vector2){box.x + box.width - 5, box.y + n},
         (Vector2){box.x + box.width - 5, box.y + box.height - 5},
         3.0f, line);
 }
