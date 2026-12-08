@@ -19,12 +19,16 @@ typedef enum
 
 extern Color background;
 extern PAGE PAGE_WINDOW;
+extern Font text;
 
-void page_selector(Vector2);
-void home_page(Vector2);
-void login_page(Vector2);
-void registration_page(Vector2);
-void main_menu(Vector2);
-void game_interface(Vector2);
+void page_selector(Vector2, Font);
+void home_page(Vector2, Font);
+void login_page(Vector2, Font);
+void registration_page(Vector2, Font);
+void main_menu(Vector2, Font);
+void game_interface(Vector2, Font);
+void insert_text_box(Rectangle);
+
+void game_menu_ui_01(void);
 
 #endif
