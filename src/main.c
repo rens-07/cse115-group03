@@ -9,11 +9,12 @@
 
 extern WORDS selected_entry;
 extern PAGE PAGE_WINDOW;
+Font text;
 
 int main(void)
 {
     srand((unsigned int)time(NULL));
-    word_selector();
+    // word_selector();
 
     
     if (!start_game_with_login()) {
@@ -21,6 +22,9 @@ int main(void)
     }
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HANGMAN");
+
+    Font heading = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Semibold.ttf", 160, NULL, 0);
+    text = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Regular.ttf", 48, NULL, 0);
 
     while (!WindowShouldClose())
     {
@@ -31,8 +35,8 @@ int main(void)
 
         BeginDrawing();
 
-        page_selector(mouse_location);
-
+        page_selector(mouse_location, heading);
+        
         EndDrawing();
     }
 
