@@ -14,10 +14,11 @@ int hovered;
 
 Color button_color  = (Color){36,  50,  73,  255};
 Color insert_txt    = (Color){166, 184, 203, 255};
-Color top_left      = (Color){83,  100, 123, 255};
-Color bottom_right  = (Color){220, 227, 237, 255};
 Color hovered_color = (Color){230, 166, 50,  255};
-Color background    = (Color){16,  24,  42,  255};   
+Color background    = (Color){16,  24,  42,  255};  
+
+Color top_left      = (Color){83,  100, 123, 255};
+Color bottom_right  = (Color){220, 227, 237, 255}; 
 
 void page_selector(Vector2 mouse, Font heading)
 {
@@ -51,27 +52,8 @@ void home_page(Vector2 mouse, Font heading)
     Rectangle login         = {x, y,       470, 130};
     Rectangle registration  = {x, y + 170, 470, 130};
 
-    Vector2 mouse_pos = GetMousePosition();
-    Color login_button_color    = CheckCollisionPointRec(mouse_pos, login)
-                                ? hovered_color
-                                : button_color;
-    Color reg_button_color      = CheckCollisionPointRec(mouse_pos, registration)
-                                ? hovered_color
-                                : button_color;
-
-    DrawRectangleRounded(
-        login, 0.7f, 73, login_button_color
-    );
-    DrawTextEx(heading, "LOGIN", 
-        (Vector2){login.x + 115, login.y + 17}, 
-        99, 1, RAYWHITE);
-
-    DrawRectangleRounded(
-        registration, 0.7f, 73, reg_button_color
-    );
-    DrawTextEx(heading, "REGISTRATION",
-        (Vector2){registration.x + 67, registration.y + 33},
-        60, 1, RAYWHITE);
+    draw_button(login, "LOGIN", 99, heading);
+    draw_button(registration, "REGISTRATION", 60, heading);
 
     if (CheckCollisionPointRec(mouse, login))   
         PAGE_WINDOW = LOGIN;
@@ -90,13 +72,8 @@ void login_page(Vector2 mouse, Font heading)
     Rectangle enter     = {x + 500, y + 180, 200, 70};
     Rectangle back      = {x,       y + 180, 200, 70};
 
-    Vector2 mouse_pos = GetMousePosition();
-    Color back_button   = CheckCollisionPointRec(mouse_pos, back)
-                        ? hovered_color
-                        : (Color){235, 239, 243, 255};
-    Color enter_button  = CheckCollisionPointRec(mouse_pos, enter)
-                        ? hovered_color
-                        : (Color){85, 185, 169, 255};
+    Color back_button   = (Color){235, 239, 243, 255};
+    Color enter_button  = (Color){85,  185, 169, 255};
 
     DrawTextEx(heading, "Login",
         (Vector2){310, 110},
@@ -109,19 +86,8 @@ void login_page(Vector2 mouse, Font heading)
         password,  0.7f, 73, button_color
     );
 
-    DrawRectangleRounded(
-        enter,     0.7f, 73, enter_button
-    );
-    DrawTextEx(heading, "ENTER", 
-        (Vector2){enter.x + 43, enter.y + 13},
-        48, 1, RAYWHITE);
-
-    DrawRectangleRounded(
-        back,      0.7f, 73, back_button
-    );
-    DrawTextEx(heading, "BACK", 
-        (Vector2){back.x + 52, back.y + 13},
-        48, 1, BLACK);
+    draw_button_ex(enter, enter_button, "ENTER", 48, heading, RAYWHITE);
+    draw_button_ex(back, back_button, "BACK", 48, heading, BLACK);
 
     if (CheckCollisionPointRec(mouse, enter))
         PAGE_WINDOW = MAIN_MENU;
@@ -141,13 +107,8 @@ void registration_page(Vector2 mouse, Font heading)
     Rectangle enter             = {x + 500, y + 270, 200, 70};
     Rectangle back              = {x,       y + 270, 200, 70};
     
-    Vector2 mouse_pos = GetMousePosition();
-    Color back_button   = CheckCollisionPointRec(mouse_pos, back)
-                        ? hovered_color
-                        : (Color){235, 239, 243, 255};
-    Color enter_button  = CheckCollisionPointRec(mouse_pos, enter)
-                        ? hovered_color
-                        : (Color){85, 185, 169, 255};
+    Color back_button   = (Color){235, 239, 243, 255};
+    Color enter_button  = (Color){85, 185, 169, 255};
 
     DrawTextEx(heading, "Registration",
         (Vector2){110, 110},
@@ -164,19 +125,8 @@ void registration_page(Vector2 mouse, Font heading)
         confirm_password, 0.7f, 73, button_color
     );
 
-    DrawRectangleRounded(
-        enter,            0.7f, 73, enter_button
-    );
-    DrawTextEx(heading, "ENTER", 
-        (Vector2){enter.x + 43, enter.y + 13},
-        48, 1, RAYWHITE);
-
-    DrawRectangleRounded(
-        back,             0.7f, 73, back_button
-    );
-    DrawTextEx(heading, "BACK", 
-        (Vector2){back.x + 52, back.y + 13},
-        48, 1, BLACK);
+    draw_button_ex(enter, enter_button, "ENTER", 48, heading, RAYWHITE);
+    draw_button_ex(back, back_button, "BACK", 48, heading, BLACK);
 
     if (CheckCollisionPointRec(mouse, enter))
         PAGE_WINDOW = LOGIN;
@@ -195,34 +145,16 @@ void main_menu(Vector2 mouse, Font heading)
     Rectangle play   = {x,  y,    250, 130};
     Rectangle logout = {30, 800,  160, 60};
     
-    Vector2 mouse_pos = GetMousePosition();
-    Color play_button_color = CheckCollisionPointRec(mouse_pos, play)
-                            ? hovered_color
-                            : button_color;
-    Color logout_button     = CheckCollisionPointRec(mouse_pos, logout)
-                            ? hovered_color
-                            : (Color){235, 239, 243, 255};
-
+    Color logout_button = (Color){235, 239, 243, 255};
 
     DrawTextEx(heading, "HANGMAN",
         (Vector2){100, 77},
         160, 17, RAYWHITE);
+    
     game_menu_ui_01();
 
-    DrawRectangleRounded(
-        play,   0.7f, 73, play_button_color
-    );
-    DrawTextEx(heading, "PLAY",
-        (Vector2){play.x + 47, play.y + 24},
-        80, 1, RAYWHITE 
-    );   
-
-    DrawRectangleRounded(
-        logout, 0.7f, 73, logout_button
-    );
-    DrawTextEx(heading, "LOGOUT", 
-        (Vector2){logout.x + 27, logout.y + 13},
-        36, 1, BLACK);
+    draw_button(play, "PLAY", 80, heading);
+    draw_button_ex(logout, logout_button, "LOGOUT", 36, heading, BLACK);
 
     if (CheckCollisionPointRec(mouse, play))   
         PAGE_WINDOW = GAME_INTERFACE;
@@ -241,10 +173,7 @@ void game_interface(Vector2 mouse, Font heading)
     Rectangle text              = {x + 700, y + 180, 700, 160};
     Rectangle back              = {30,      800,     160, 60};
 
-    Vector2 mouse_pos = GetMousePosition();
-    Color back_button   = CheckCollisionPointRec(mouse_pos, back)
-                        ? hovered_color
-                        : (Color){235, 239, 243, 255};
+    Color back_button   = (Color){235, 239, 243, 255};
 
     DrawRectangleRoundedLines(
         drawing_hangman, 0.3f, 73, WHITE
@@ -252,15 +181,49 @@ void game_interface(Vector2 mouse, Font heading)
     DrawRectangleRoundedLines(
         text,            0.3f, 73, WHITE
     );
-    DrawRectangleRounded(
-        back,            0.7f, 73, back_button
-    );
-    DrawTextEx(heading, "BACK", 
-        (Vector2){back.x + 27, back.y + 7},
-        48, 1, BLACK);
+
+    draw_button_ex(back, back_button, "BACK", 48, heading, BLACK);
 
     if (CheckCollisionPointRec(mouse, back))  // can add confirmattion message
         PAGE_WINDOW = MAIN_MENU;
+}
+
+void draw_button(Rectangle button, const char* label, int font_size, Font font)
+{
+    Vector2 text_size, mouse;
+    Color btn_color;
+
+    text_size = MeasureTextEx(font, label, font_size, 1);
+    mouse = GetMousePosition();
+    btn_color = CheckCollisionPointRec(mouse, button)
+                ? hovered_color
+                : button_color;
+
+    DrawRectangleRounded(button, 0.7f, 73, btn_color);
+    DrawTextEx(font, label, 
+        (Vector2){
+            button.x + (button.width - text_size.x) / 2,
+            button.y + (button.height - text_size.y) / 2},
+        font_size, 1, RAYWHITE);
+}
+
+void draw_button_ex(Rectangle button, Color btn_color, const char* label, 
+    int font_size, Font font, Color font_color)
+{
+    Vector2 text_size, mouse;
+
+    text_size = MeasureTextEx(font, label, font_size, 1);
+    mouse = GetMousePosition();
+    btn_color = CheckCollisionPointRec(mouse, button)
+                ? hovered_color
+                : btn_color;
+
+    DrawRectangleRounded(button, 0.7f, 73, btn_color);
+    DrawTextEx(font, label, 
+        (Vector2){
+            button.x + (button.width - text_size.x) / 2,
+            button.y + (button.height - text_size.y) / 2},
+        font_size, 1, font_color);
 }
 
 // retro-style text box
@@ -299,5 +262,4 @@ void insert_text_box(Rectangle box)
         (Vector2){box.x + box.width - 5, box.y + n}, 
         (Vector2){box.x + box.width - 5, box.y + box.height - 5},
         3.0f, line);
-
 }

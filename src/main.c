@@ -10,6 +10,7 @@
 extern WORDS selected_entry;
 extern PAGE PAGE_WINDOW;
 Font text;
+Vector2 mouse_location;
 
 int main(void)
 {
@@ -17,9 +18,9 @@ int main(void)
     // word_selector();
 
     
-    if (!start_game_with_login()) {
-        return 0;
-    }
+    // if (!start_game_with_login()) {
+    //     return 0;
+    // }
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HANGMAN");
 
@@ -28,7 +29,7 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-        Vector2 mouse_location = (Vector2){-1, -1};
+        mouse_location = (Vector2){-1, -1};
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
             mouse_location = GetMousePosition();
