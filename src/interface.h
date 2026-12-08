@@ -20,17 +20,19 @@ typedef enum
 extern Color background;
 extern PAGE PAGE_WINDOW;
 extern Font text;
+extern Font title;
 extern Vector2 mouse_location;
 
-void page_selector(Vector2, Font);
-void home_page(Vector2, Font);
-void login_page(Vector2, Font);
-void registration_page(Vector2, Font);
-void main_menu(Vector2, Font);
-void game_interface(Vector2, Font);
-void insert_text_box(Rectangle);
+void page_selector(void);
+void home_page(void);
+void login_page(void);
+void registration_page(void);
+void main_menu(void);
+void game_interface(void);
+void draw_text_box(Rectangle, const char*);
 void draw_button(Rectangle, const char*, int, Font);
 void draw_button_ex(Rectangle, Color, const char*, int, Font, Color);
+void retro_text_box(Rectangle);
 
 void game_menu_ui_01(void);
 
