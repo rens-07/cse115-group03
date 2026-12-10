@@ -13,7 +13,8 @@ typedef enum
     LOGIN,
     REGISTRATION,
     MAIN_MENU,
-    GAME_INTERFACE
+    GAME_INTERFACE,
+    STATS_PAGE
 
 }PAGE;
 
