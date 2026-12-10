@@ -312,6 +312,8 @@ void login_page(void)
         else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) gui_active_field = 0;
     }
 
+    if (IsKeyPressed(KEY_TAB)) gui_active_field = (gui_active_field % 2) + 1;
+
     if (gui_active_field == 1) gui_read_text_input(gui_username, (int)sizeof(gui_username));
     if (gui_active_field == 2) gui_read_text_input(gui_password, (int)sizeof(gui_password));
 
@@ -328,7 +330,7 @@ void login_page(void)
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
     draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
 
-    if (CheckCollisionPointRec(mouse_location, enter))
+    if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
         User user;
         AuthResult result = auth_login(gui_username, gui_password, &user);
@@ -375,6 +377,8 @@ void registration_page(void)
         else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) gui_active_field = 0;
     }
 
+    if (IsKeyPressed(KEY_TAB)) gui_active_field = (gui_active_field % 3) + 1;
+
     if (gui_active_field == 1) gui_read_text_input(gui_username,   (int)sizeof(gui_username));
     if (gui_active_field == 2) gui_read_text_input(gui_password,   (int)sizeof(gui_password));
     if (gui_active_field == 3) gui_read_text_input(gui_confirm_pw, (int)sizeof(gui_confirm_pw));
@@ -393,7 +397,7 @@ void registration_page(void)
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
     draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
 
-    if (CheckCollisionPointRec(mouse_location, enter))
+    if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
         User user;
         AuthResult result = auth_register(gui_username, gui_password, gui_confirm_pw, &user);
