@@ -29,6 +29,8 @@ typedef enum {
     AUTH_FILE_ERROR
 } AuthResult;
 
+AuthResult auth_register(const char *username, const char *password,
+                         const char *confirm_password, User *out_user);
 const char *auth_result_message(AuthResult result);
 
 void show_login_banner(void);
