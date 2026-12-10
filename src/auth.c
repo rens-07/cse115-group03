@@ -190,3 +190,20 @@ void save_user_stats(const User *updated_user) {
     remove(USER_DATA_FILE);
     rename("users_temp.txt", USER_DATA_FILE);
 }
+
+const char *auth_result_message(AuthResult result)
+{
+    switch (result)
+    {
+        case AUTH_OK:                return "Success!";
+        case AUTH_EMPTY_FIELDS:      return "Username and password are required.";
+        case AUTH_BAD_USERNAME:      return "Username: 3-20 letters, digits or _ only.";
+        case AUTH_SHORT_PASSWORD:    return "Password must be at least 4 characters.";
+        case AUTH_PASSWORD_MISMATCH: return "Passwords do not match!";
+        case AUTH_USER_EXISTS:       return "That username is already taken.";
+        case AUTH_USER_NOT_FOUND:    return "No account with that username.";
+        case AUTH_WRONG_PASSWORD:    return "Wrong password!";
+        case AUTH_FILE_ERROR:        return "Could not open the user file.";
+    }
+    return "Unknown error.";
+}
