@@ -31,6 +31,7 @@ typedef enum {
 
 AuthResult auth_register(const char *username, const char *password,
                          const char *confirm_password, User *out_user);
+AuthResult auth_login(const char *username, const char *password, User *out_user);
 const char *auth_result_message(AuthResult result);
 
 void show_login_banner(void);
