@@ -395,18 +395,17 @@ void registration_page(void)
 
     if (CheckCollisionPointRec(mouse_location, enter))
     {
-        if (gui_username[0] == '\0' || gui_password[0] == '\0')
+        User user;
+        AuthResult result = auth_register(gui_username, gui_password, gui_confirm_pw, &user);
+        if (result == AUTH_OK)
         {
-            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "Please fill out username and password.");
-        }
-        else if (strcmp(gui_password, gui_confirm_pw) != 0)
-        {
-            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "Passwords do not match!");
+            stats_begin_session(user.username, 0);
+            gui_clear_auth_inputs();
+            PAGE_WINDOW = MAIN_MENU;
         }
         else
         {
-            stats_begin_session(gui_username, 0);
-            PAGE_WINDOW = MAIN_MENU;
+            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "%s", auth_result_message(result));
         }
     }
     if (CheckCollisionPointRec(mouse_location, back))
