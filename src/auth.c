@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "auth.h"
 
 #define USER_DATA_FILE "users.txt"
@@ -89,6 +90,53 @@ static int login_existing_user(const char *username, const char *password, User 
            logged_in_user->wins,
            logged_in_user->losses);
     return 1;
+}
+
+static int is_valid_username(const char *username)
+{
+    size_t len = strlen(username);
+    if (len < MIN_USERNAME_LEN || len > MAX_USERNAME_LEN)
+        return 0;
+
+    for (size_t i = 0; i < len; i++)
+    {
+        unsigned char c = (unsigned char)username[i];
+        if (!isalnum(c) && c != '_')
+            return 0;
+    }
+    return 1;
+}
+
+AuthResult auth_register(const char *username, const char *password,
+                         const char *confirm_password, User *out_user)
+{
+    if (username[0] == '\0' || password[0] == '\0')
+        return AUTH_EMPTY_FIELDS;
+    if (!is_valid_username(username))
+        return AUTH_BAD_USERNAME;
+    if (strlen(password) < MIN_PASSWORD_LEN)
+        return AUTH_SHORT_PASSWORD;
+    if (confirm_password != NULL && strcmp(password, confirm_password) != 0)
+        return AUTH_PASSWORD_MISMATCH;
+    if (user_exists(username, NULL))
+        return AUTH_USER_EXISTS;
+
+    FILE *fp = fopen(USER_DATA_FILE, "a");
+    if (!fp)
+        return AUTH_FILE_ERROR;
+
+    User new_user;
+    memset(&new_user, 0, sizeof(User));
+    strncpy(new_user.username, username, MAX_USERNAME - 1);
+    strncpy(new_user.password, password, MAX_PASSWORD - 1);
+
+    fprintf(fp, "%s %s %d %d\n",
+            new_user.username, new_user.password, new_user.wins, new_user.losses);
+    fclose(fp);
+
+    if (out_user != NULL)
+        *out_user = new_user;
+    return AUTH_OK;
 }
 
 void show_login_banner(void) {
