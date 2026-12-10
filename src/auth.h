@@ -1,8 +1,14 @@
 #ifndef AUTH_H
 #define AUTH_H
 
+#include <stddef.h>
+
 #define MAX_USERNAME 50
 #define MAX_PASSWORD 50
+
+#define MIN_USERNAME_LEN 3
+#define MAX_USERNAME_LEN 20
+#define MIN_PASSWORD_LEN 4
 
 typedef struct {
     char username[MAX_USERNAME];
@@ -10,6 +16,20 @@ typedef struct {
     int wins;
     int losses;
 } User;
+
+typedef enum {
+    AUTH_OK = 0,
+    AUTH_EMPTY_FIELDS,
+    AUTH_BAD_USERNAME,
+    AUTH_SHORT_PASSWORD,
+    AUTH_PASSWORD_MISMATCH,
+    AUTH_USER_EXISTS,
+    AUTH_USER_NOT_FOUND,
+    AUTH_WRONG_PASSWORD,
+    AUTH_FILE_ERROR
+} AuthResult;
+
+const char *auth_result_message(AuthResult result);
 
 void show_login_banner(void);
 int handle_login_interface(User *logged_in_user);
