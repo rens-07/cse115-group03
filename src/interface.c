@@ -446,7 +446,12 @@ void main_menu(void)
     if (CheckCollisionPointRec(mouse_location, stats))
         PAGE_WINDOW = STATS_PAGE;
     if (CheckCollisionPointRec(mouse_location, logout))
+    {
+        gui_clear_auth_inputs();
+        gui_active = 0;
+        stats_begin_session("Guest", 1);
         PAGE_WINDOW = HOME;
+    }
 }
 
 void stats_page(void)
