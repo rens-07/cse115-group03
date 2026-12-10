@@ -139,6 +139,23 @@ AuthResult auth_register(const char *username, const char *password,
     return AUTH_OK;
 }
 
+AuthResult auth_login(const char *username, const char *password, User *out_user)
+{
+    if (username[0] == '\0' || password[0] == '\0')
+        return AUTH_EMPTY_FIELDS;
+
+    User stored;
+    if (!user_exists(username, &stored))
+        return AUTH_USER_NOT_FOUND;
+
+    if (strcmp(stored.password, password) != 0)
+        return AUTH_WRONG_PASSWORD;
+
+    if (out_user != NULL)
+        *out_user = stored;
+    return AUTH_OK;
+}
+
 void show_login_banner(void) {
     printf("\n========================================\n");
     printf("        HANGMAN PLAYER LOGIN UI         \n");
