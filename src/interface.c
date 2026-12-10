@@ -4,6 +4,7 @@
 #include "interface.h"
 #include "word.h"
 #include "player_stats.h"
+#include "auth.h"
 
 PAGE PAGE_WINDOW = HOME;
 int hovered;
@@ -329,14 +330,19 @@ void login_page(void)
 
     if (CheckCollisionPointRec(mouse_location, enter))
     {
-        if (gui_username[0] == '\0' || gui_password[0] == '\0')
+        User user;
+        AuthResult result = auth_login(gui_username, gui_password, &user);
+        if (result == AUTH_OK)
         {
-            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "Username and password are required.");
+            stats_begin_session(user.username, 0);
+            gui_clear_auth_inputs();
+            PAGE_WINDOW = MAIN_MENU;
         }
         else
         {
-            stats_begin_session(gui_username, 0);
-            PAGE_WINDOW = MAIN_MENU;
+            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "%s", auth_result_message(result));
+            if (result == AUTH_WRONG_PASSWORD)
+                gui_password[0] = '\0';
         }
     }
     if (CheckCollisionPointRec(mouse_location, back))
