@@ -9,31 +9,35 @@
 
 extern WORDS selected_entry;
 extern PAGE PAGE_WINDOW;
+Font text;
+Font title;
+Vector2 mouse_location;
 
 int main(void)
 {
     srand((unsigned int)time(NULL));
     word_selector();
 
-    logic();    // based on console
-
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HANGMAN");
+
+    title = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Semibold.ttf", 160, NULL, 0);
+    text = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Regular.ttf", 48, NULL, 0);
 
     while (!WindowShouldClose())
     {
-        Vector2 mouse_location = (Vector2){-1, -1}; 
+        mouse_location = (Vector2){-1, -1};
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
             mouse_location = GetMousePosition();
-        
+
         BeginDrawing();
 
-        page_selector(mouse_location);
-        
+        page_selector();
+
         EndDrawing();
     }
 
     CloseWindow();
-    
+
     return 0;
 }

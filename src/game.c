@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "auth.h"
 #include "game.h"
 #include "word.h"
 
@@ -138,8 +139,35 @@ int is_sameLetter(const char alp1, const char alp2)
 }
 
 
+
 int is_valid_input(const char input)
 {
     return  (input >= 'A' && input <= 'Z') ||
             (input >= 'a' && input <= 'z');
 }
+
+int start_game_with_login(void) 
+{
+    User current_user;
+
+    if (!handle_login_interface(&current_user)) {
+        return 0;
+    }
+    strikes = 0;
+    logic();
+    if (strikes == 6) {
+        current_user.losses++;
+    } else {
+        current_user.wins++;
+    }
+
+    save_user_stats(&current_user);
+    printf("Updated Stats -> %s | Wins: %d | Losses: %d\n",
+           current_user.username,
+           current_user.wins,
+           current_user.losses);
+
+    return 1;
+}
+
+
