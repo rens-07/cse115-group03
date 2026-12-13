@@ -35,6 +35,7 @@ static int gui_active = 0;
 static int gui_status = 0;      // 0: playing, 1: win, -1: lose
 static int gui_stats_saved = 0;
 static char gui_notice[128] = "Type A-Z on your keyboard to guess a letter.";
+static DIFFICULTY gui_difficulty = DIFF_MEDIUM;
 
 static void gui_clear_auth_inputs(void)
 {
@@ -268,6 +269,9 @@ void page_selector(void)
         case STATS_PAGE:
             stats_page();
             break;
+        case DIFFICULTY_PAGE:
+            difficulty_page();
+            break;
     }
 }
 
@@ -454,7 +458,7 @@ void main_menu(void)
     draw_button_ex(logout, logout_button, "LOGOUT", 36, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, play))
-        PAGE_WINDOW = GAME_INTERFACE;
+        PAGE_WINDOW = DIFFICULTY_PAGE;
     if (CheckCollisionPointRec(mouse_location, stats))
         PAGE_WINDOW = STATS_PAGE;
     if (CheckCollisionPointRec(mouse_location, logout))
@@ -478,6 +482,52 @@ void stats_page(void)
     {
         PAGE_WINDOW = MAIN_MENU;
     }
+}
+
+void difficulty_page(void)
+{
+    const char *heading = "Choose Difficulty";
+    Vector2 heading_size = MeasureTextEx(title, heading, 96, 3);
+    DrawTextEx(title, heading,
+        (Vector2){(SCREEN_WIDTH - heading_size.x) / 2.0f, 90},
+        96, 3, RAYWHITE);
+
+    int x = (SCREEN_WIDTH - 470) / 2;
+    int y = 260;
+
+    Rectangle buttons[3] = {
+        {x, y,       470, 120},
+        {x, y + 150, 470, 120},
+        {x, y + 300, 470, 120}
+    };
+    Color colors[3] = {
+        (Color){85,  185, 169, 255},    /* easy: teal  */
+        (Color){70,  110, 170, 255},    /* medium: blue */
+        (Color){200, 80,  80,  255}     /* hard: red   */
+    };
+    const char *labels[3]   = {"EASY", "MEDIUM", "HARD"};
+    const char *captions[3] = {"Up to 5 letters", "6 - 7 letters", "8 or more letters"};
+    DIFFICULTY levels[3]    = {DIFF_EASY, DIFF_MEDIUM, DIFF_HARD};
+
+    for (int i = 0; i < 3; i++)
+    {
+        draw_button_ex(buttons[i], colors[i], labels[i], 64, title, RAYWHITE);
+        DrawTextEx(text, captions[i],
+            (Vector2){buttons[i].x + buttons[i].width + 30, buttons[i].y + 44},
+            32, 1, insert_txt);
+
+        if (CheckCollisionPointRec(mouse_location, buttons[i]))
+        {
+            gui_difficulty = levels[i];
+            gui_active = 0;     /* start a fresh round */
+            PAGE_WINDOW = GAME_INTERFACE;
+        }
+    }
+
+    Rectangle back = {30, 800, 160, 60};
+    draw_button_ex(back, (Color){235, 239, 243, 255}, "BACK", 48, title, BLACK);
+    if (CheckCollisionPointRec(mouse_location, back))
+        PAGE_WINDOW = MAIN_MENU;
 }
 
 void game_interface(void)
