@@ -513,3 +513,80 @@ void word_selector(void)
         to_upper(&selected_entry.word[i++]);
     }
 }
+
+
+/* Counts only the letters, so "Xylem-like" counts as 9, not 10. */
+static int letter_count(const char *word)
+{
+    int count = 0;
+    for (int i = 0; word[i] != '\0'; i++)
+    {
+        if ((word[i] >= 'A' && word[i] <= 'Z') || (word[i] >= 'a' && word[i] <= 'z'))
+            count++;
+    }
+    return count;
+}
+
+
+static int matches_difficulty(const char *word, DIFFICULTY level)
+{
+    int len = letter_count(word);
+    switch (level)
+    {
+        case DIFF_EASY:   return len <= 5;
+        case DIFF_MEDIUM: return len >= 6 && len <= 7;
+        case DIFF_HARD:   return len >= 8;
+    }
+    return 1;
+}
+
+
+void word_selector_by_difficulty(DIFFICULTY level)
+{
+    size_t size = sizeof(words) / sizeof(WORDS);
+
+    /* First count how many words fit, then pick the n-th one at random. */
+    size_t matching = 0;
+    for (size_t i = 0; i < size; i++)
+    {
+        if (matches_difficulty(words[i].word, level))
+            matching++;
+    }
+
+    if (matching == 0)
+    {
+        word_selector();
+        return;
+    }
+
+    size_t target = (size_t)rand() % matching;
+    for (size_t i = 0; i < size; i++)
+    {
+        if (matches_difficulty(words[i].word, level))
+        {
+            if (target == 0)
+            {
+                selected_entry = words[i];
+                break;
+            }
+            target--;
+        }
+    }
+
+    for (size_t i = 0; selected_entry.word[i] != '\0'; i++)
+    {
+        to_upper(&selected_entry.word[i]);
+    }
+}
+
+
+const char *difficulty_name(DIFFICULTY level)
+{
+    switch (level)
+    {
+        case DIFF_EASY:   return "Easy";
+        case DIFF_MEDIUM: return "Medium";
+        case DIFF_HARD:   return "Hard";
+    }
+    return "Unknown";
+}
