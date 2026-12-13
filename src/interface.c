@@ -613,14 +613,37 @@ void game_interface(void)
 
     if (gui_status == 0)
     {
-        draw_button_ex(hint_btn, (Color){230, 166, 50, 255}, "HINT (-1)", 36, title, BLACK);
-
         /* The hint costs one attempt, but it may never use up the last one. */
-        if (CheckCollisionPointRec(mouse_location, hint_btn) && !gui_hint_used && gui_strikes < 5)
+        int hint_available = !gui_hint_used && gui_strikes < 5;
+
+        if (hint_available)
         {
-            gui_hint_used = 1;
-            gui_strikes++;
-            snprintf(gui_notice, sizeof(gui_notice), "Hint revealed! It cost you one attempt.");
+            draw_button_ex(hint_btn, (Color){230, 166, 50, 255}, "HINT (-1)", 36, title, BLACK);
+        }
+        else
+        {
+            /* Greyed out, with no hover colour, so it is clear it can't be clicked. */
+            const char *label = gui_hint_used ? "HINT USED" : "NO HINT";
+            Vector2 size = MeasureTextEx(title, label, 36, 1);
+            DrawRectangleRounded(hint_btn, 0.7f, 73, (Color){70, 78, 92, 255});
+            DrawTextEx(title, label,
+                (Vector2){hint_btn.x + (hint_btn.width - size.x) / 2,
+                          hint_btn.y + (hint_btn.height - size.y) / 2},
+                36, 1, (Color){140, 148, 160, 255});
+        }
+
+        if (CheckCollisionPointRec(mouse_location, hint_btn))
+        {
+            if (hint_available)
+            {
+                gui_hint_used = 1;
+                gui_strikes++;
+                snprintf(gui_notice, sizeof(gui_notice), "Hint revealed! It cost you one attempt.");
+            }
+            else if (!gui_hint_used)
+            {
+                snprintf(gui_notice, sizeof(gui_notice), "No hint: you only have one attempt left!");
+            }
         }
     }
 
