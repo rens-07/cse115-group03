@@ -36,6 +36,7 @@ static int gui_status = 0;      // 0: playing, 1: win, -1: lose
 static int gui_stats_saved = 0;
 static char gui_notice[128] = "Type A-Z on your keyboard to guess a letter.";
 static DIFFICULTY gui_difficulty = DIFF_MEDIUM;
+static int gui_hint_used = 0;
 
 static void gui_clear_auth_inputs(void)
 {
@@ -143,6 +144,7 @@ static void gui_reset_game(void)
     gui_display_word[gui_word_len] = '\0';
 
     gui_strikes = 0;
+    gui_hint_used = 0;
     gui_status = 0;
     gui_stats_saved = 0;
     snprintf(gui_notice, sizeof(gui_notice), "Type A-Z on your keyboard to guess a letter.");
@@ -555,6 +557,7 @@ void game_interface(void)
     Rectangle drawing_hangman   = {x,       y,       540, 540};
     Rectangle text_box_rect     = {x + 700, y + 180, 700, 160};
     Rectangle play_again_btn    = {x + 700, y + 450, 260, 65};
+    Rectangle hint_btn          = {x + 1140, y + 450, 260, 65};
     Rectangle back              = {30,      800,     160, 60};
 
     Color back_button   = (Color){235, 239, 243, 255};
@@ -600,6 +603,26 @@ void game_interface(void)
     DrawTextEx(text, gui_notice,
         (Vector2){(float)(x + 700), (float)(y + 370)},
         28, 2, (gui_status == -1) ? RED : ((gui_status == 1) ? GREEN : insert_txt));
+
+    if (gui_hint_used)
+    {
+        DrawTextEx(text, TextFormat("Hint: %s", selected_entry.hint),
+            (Vector2){(float)(x + 700), (float)(y + 410)},
+            28, 2, hovered_color);
+    }
+
+    if (gui_status == 0)
+    {
+        draw_button_ex(hint_btn, (Color){230, 166, 50, 255}, "HINT (-1)", 36, title, BLACK);
+
+        /* The hint costs one attempt, but it may never use up the last one. */
+        if (CheckCollisionPointRec(mouse_location, hint_btn) && !gui_hint_used && gui_strikes < 5)
+        {
+            gui_hint_used = 1;
+            gui_strikes++;
+            snprintf(gui_notice, sizeof(gui_notice), "Hint revealed! It cost you one attempt.");
+        }
+    }
 
     if (gui_status != 0)
     {
