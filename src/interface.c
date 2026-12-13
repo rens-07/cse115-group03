@@ -108,7 +108,7 @@ static void gui_draw_input_box(Rectangle box, const char *value, const char *pla
 
 static void gui_reset_game(void)
 {
-    word_selector();
+    word_selector_by_difficulty(gui_difficulty);
 
     memset(gui_target_word, 0, sizeof(gui_target_word));
     memset(gui_display_word, 0, sizeof(gui_display_word));
@@ -581,6 +581,16 @@ void game_interface(void)
     DrawTextEx(text, spaced_word,
         (Vector2){text_box_rect.x + 30, text_box_rect.y + 52},
         48, 4, RAYWHITE);
+
+    Color level_colors[3] = {
+        (Color){85,  185, 169, 255},
+        (Color){110, 150, 215, 255},
+        (Color){220, 95,  95,  255}
+    };
+    DrawTextEx(title,
+        TextFormat("Difficulty: %s", difficulty_name(gui_difficulty)),
+        (Vector2){(float)(x + 700), (float)(y + 55)},
+        40, 2, level_colors[gui_difficulty]);
 
     DrawTextEx(text,
         TextFormat("Attempts Left: %d | Guessed: %d/%d", 6 - gui_strikes, gui_correct, gui_word_len),
