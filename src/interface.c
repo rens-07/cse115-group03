@@ -117,19 +117,31 @@ static void gui_reset_game(void)
     gui_target_word[sizeof(gui_target_word) - 1] = '\0';
 
     gui_word_len = 0;
+    gui_correct = 0;
     while (gui_target_word[gui_word_len] != '\0')
     {
-        if (gui_target_word[gui_word_len] >= 'a' && gui_target_word[gui_word_len] <= 'z')
+        char ch = gui_target_word[gui_word_len];
+        if (ch >= 'a' && ch <= 'z')
         {
-            gui_target_word[gui_word_len] = (char)(gui_target_word[gui_word_len] - ('a' - 'A'));
+            ch = (char)(ch - ('a' - 'A'));
+            gui_target_word[gui_word_len] = ch;
         }
-        gui_display_word[gui_word_len] = '_';
+
+        if (ch >= 'A' && ch <= 'Z')
+        {
+            gui_display_word[gui_word_len] = '_';
+        }
+        else
+        {
+            /* Characters like '-' can't be typed as a guess, so show them from the start. */
+            gui_display_word[gui_word_len] = ch;
+            gui_correct++;
+        }
         gui_word_len++;
     }
     gui_display_word[gui_word_len] = '\0';
 
     gui_strikes = 0;
-    gui_correct = 0;
     gui_status = 0;
     gui_stats_saved = 0;
     snprintf(gui_notice, sizeof(gui_notice), "Type A-Z on your keyboard to guess a letter.");
