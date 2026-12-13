@@ -14,7 +14,8 @@ typedef enum
     REGISTRATION,
     MAIN_MENU,
     GAME_INTERFACE,
-    STATS_PAGE
+    STATS_PAGE,
+    DIFFICULTY_PAGE
 
 }PAGE;
 
@@ -30,6 +31,7 @@ void login_page(void);
 void registration_page(void);
 void main_menu(void);
 void stats_page(void);
+void difficulty_page(void);
 void game_interface(void);
 void draw_text_box(Rectangle, const char*);
 void draw_button(Rectangle, const char*, int, Font);
