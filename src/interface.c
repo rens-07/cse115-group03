@@ -18,36 +18,36 @@ Color top_left      = (Color){83,  100, 123, 255};
 Color bottom_right  = (Color){220, 227, 237, 255};
 
 // --- Auth & Form State ---
-static char gui_username[50] = "";
-static char gui_password[50] = "";
-static char gui_confirm_pw[50] = "";
-static int gui_active_field = 0; // 0: none, 1: username, 2: password, 3: confirm_password
-static char gui_auth_msg[128] = "";
+static char username[50] = "";
+static char password[50] = "";
+static char confirm_pw[50] = "";
+static int active_field = 0; // 0: none, 1: username, 2: password, 3: confirm_password
+static char auth_msg[128] = "";
 
 // --- Game Interface State ---
-static char gui_target_word[128] = "";
-static char gui_display_word[128] = "";
-static int gui_guessed[26] = {0};
-static int gui_strikes = 0;
-static int gui_correct = 0;
-static int gui_word_len = 0;
-static int gui_active = 0;
-static int gui_status = 0;      // 0: playing, 1: win, -1: lose
-static int gui_stats_saved = 0;
-static char gui_notice[128] = "Type A-Z on your keyboard to guess a letter.";
-static DIFFICULTY gui_difficulty = DIFF_MEDIUM;
-static int gui_hint_used = 0;
+static char target_word[128] = "";
+static char display_word[128] = "";
+static int guessed[26] = {0};
+static int strikes = 0;
+static int correct = 0;
+static int word_len = 0;
+static int active = 0;
+static int status = 0;      // 0: playing, 1: win, -1: lose
+static int stats_saved = 0;
+static char notice[128] = "Type A-Z on your keyboard to guess a letter.";
+static DIFFICULTY difficulty = DIFF_MEDIUM;
+static int hint_used = 0;
 
-static void gui_clear_auth_inputs(void)
+static void clear_auth_inputs(void)
 {
-    memset(gui_username, 0, sizeof(gui_username));
-    memset(gui_password, 0, sizeof(gui_password));
-    memset(gui_confirm_pw, 0, sizeof(gui_confirm_pw));
-    gui_active_field = 0;
-    gui_auth_msg[0] = '\0';
+    memset(username, 0, sizeof(username));
+    memset(password, 0, sizeof(password));
+    memset(confirm_pw, 0, sizeof(confirm_pw));
+    active_field = 0;
+    auth_msg[0] = '\0';
 }
 
-static void gui_read_text_input(char *buf, int max_len)
+static void read_text_input(char *buf, int max_len)
 {
     int ch = GetCharPressed();
     while (ch > 0)
@@ -74,7 +74,7 @@ static void gui_read_text_input(char *buf, int max_len)
     }
 }
 
-static void gui_draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int mask_stars)
+static void draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int mask_stars)
 {
     char shown[64] = "";
     if (value[0] == '\0')
@@ -107,53 +107,53 @@ static void gui_draw_input_box(Rectangle box, const char *value, const char *pla
         font_size, 1, txt_col);
 }
 
-static void gui_reset_game(void)
+static void reset_game(void)
 {
-    word_selector_by_difficulty(gui_difficulty);
+    word_selector_by_difficulty(difficulty);
 
-    memset(gui_target_word, 0, sizeof(gui_target_word));
-    memset(gui_display_word, 0, sizeof(gui_display_word));
-    memset(gui_guessed, 0, sizeof(gui_guessed));
+    memset(target_word, 0, sizeof(target_word));
+    memset(display_word, 0, sizeof(display_word));
+    memset(guessed, 0, sizeof(guessed));
 
-    strncpy(gui_target_word, selected_entry.word, sizeof(gui_target_word) - 1);
-    gui_target_word[sizeof(gui_target_word) - 1] = '\0';
+    strncpy(target_word, selected_entry.word, sizeof(target_word) - 1);
+    target_word[sizeof(target_word) - 1] = '\0';
 
-    gui_word_len = 0;
-    gui_correct = 0;
-    while (gui_target_word[gui_word_len] != '\0')
+    word_len = 0;
+    correct = 0;
+    while (target_word[word_len] != '\0')
     {
-        char ch = gui_target_word[gui_word_len];
+        char ch = target_word[word_len];
         if (ch >= 'a' && ch <= 'z')
         {
             ch = (char)(ch - ('a' - 'A'));
-            gui_target_word[gui_word_len] = ch;
+            target_word[word_len] = ch;
         }
 
         if (ch >= 'A' && ch <= 'Z')
         {
-            gui_display_word[gui_word_len] = '_';
+            display_word[word_len] = '_';
         }
         else
         {
             /* Characters like '-' can't be typed as a guess, so show them from the start. */
-            gui_display_word[gui_word_len] = ch;
-            gui_correct++;
+            display_word[word_len] = ch;
+            correct++;
         }
-        gui_word_len++;
+        word_len++;
     }
-    gui_display_word[gui_word_len] = '\0';
+    display_word[word_len] = '\0';
 
-    gui_strikes = 0;
-    gui_hint_used = 0;
-    gui_status = 0;
-    gui_stats_saved = 0;
-    snprintf(gui_notice, sizeof(gui_notice), "Type A-Z on your keyboard to guess a letter.");
-    gui_active = 1;
+    strikes = 0;
+    hint_used = 0;
+    status = 0;
+    stats_saved = 0;
+    snprintf(notice, sizeof(notice), "Type A-Z on your keyboard to guess a letter.");
+    active = 1;
 }
 
-static void gui_process_letter(char ch)
+static void process_letter(char ch)
 {
-    if (gui_status != 0)
+    if (status != 0)
         return;
 
     if (ch >= 'a' && ch <= 'z')
@@ -163,53 +163,53 @@ static void gui_process_letter(char ch)
         return;
 
     int idx = ch - 'A';
-    if (gui_guessed[idx])
+    if (guessed[idx])
     {
-        snprintf(gui_notice, sizeof(gui_notice), "Letter '%c' already guessed!", ch);
+        snprintf(notice, sizeof(notice), "Letter '%c' already guessed!", ch);
         return;
     }
 
-    gui_guessed[idx] = 1;
+    guessed[idx] = 1;
 
     int found = 0;
-    for (int i = 0; i < gui_word_len; i++)
+    for (int i = 0; i < word_len; i++)
     {
-        if (gui_target_word[i] == ch && gui_display_word[i] == '_')
+        if (target_word[i] == ch && display_word[i] == '_')
         {
-            gui_display_word[i] = ch;
-            gui_correct++;
+            display_word[i] = ch;
+            correct++;
             found = 1;
         }
     }
 
     if (!found)
     {
-        gui_strikes++;
-        snprintf(gui_notice, sizeof(gui_notice), "Wrong guess: '%c' (%d/6 strikes)", ch, gui_strikes);
+        strikes++;
+        snprintf(notice, sizeof(notice), "Wrong guess: '%c' (%d/6 strikes)", ch, strikes);
     }
     else
     {
-        snprintf(gui_notice, sizeof(gui_notice), "Nice! '%c' is in the word.", ch);
+        snprintf(notice, sizeof(notice), "Nice! '%c' is in the word.", ch);
     }
 
-    if (gui_correct == gui_word_len && gui_word_len > 0)
+    if (correct == word_len && word_len > 0)
     {
-        gui_status = 1;
-        snprintf(gui_notice, sizeof(gui_notice), "You Won! Word: %s", gui_target_word);
-        if (!gui_stats_saved)
+        status = 1;
+        snprintf(notice, sizeof(notice), "You Won! Word: %s", target_word);
+        if (!stats_saved)
         {
             stats_commit_match(1);
-            gui_stats_saved = 1;
+            stats_saved = 1;
         }
     }
-    else if (gui_strikes >= 6)
+    else if (strikes >= 6)
     {
-        gui_status = -1;
-        snprintf(gui_notice, sizeof(gui_notice), "You Failed! Word: %s", gui_target_word);
-        if (!gui_stats_saved)
+        status = -1;
+        snprintf(notice, sizeof(notice), "You Failed! Word: %s", target_word);
+        if (!stats_saved)
         {
             stats_commit_match(0);
-            gui_stats_saved = 1;
+            stats_saved = 1;
         }
     }
 }
@@ -294,12 +294,12 @@ void home_page(void)
 
     if (CheckCollisionPointRec(mouse_location, login))
     {
-        gui_clear_auth_inputs();
+        clear_auth_inputs();
         PAGE_WINDOW = LOGIN;
     }
     if (CheckCollisionPointRec(mouse_location, registration))
     {
-        gui_clear_auth_inputs();
+        clear_auth_inputs();
         PAGE_WINDOW = REGISTRATION;
     }
     if (CheckCollisionPointRec(mouse_location, guest))
@@ -325,24 +325,24 @@ void login_page(void)
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         Vector2 m = GetMousePosition();
-        if (CheckCollisionPointRec(m, user_name)) gui_active_field = 1;
-        else if (CheckCollisionPointRec(m, password)) gui_active_field = 2;
-        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) gui_active_field = 0;
+        if (CheckCollisionPointRec(m, user_name)) active_field = 1;
+        else if (CheckCollisionPointRec(m, password)) active_field = 2;
+        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) active_field = 0;
     }
 
-    if (IsKeyPressed(KEY_TAB)) gui_active_field = (gui_active_field % 2) + 1;
+    if (IsKeyPressed(KEY_TAB)) active_field = (active_field % 2) + 1;
 
-    if (gui_active_field == 1) gui_read_text_input(gui_username, (int)sizeof(gui_username));
-    if (gui_active_field == 2) gui_read_text_input(gui_password, (int)sizeof(gui_password));
+    if (active_field == 1) read_text_input(username, (int)sizeof(username));
+    if (active_field == 2) read_text_input(password, (int)sizeof(password));
 
     DrawTextEx(title, "Login", (Vector2){310, 110}, 108, 3, RAYWHITE);
 
-    gui_draw_input_box(user_name, gui_username, "ENTER USER NAME", gui_active_field == 1, 0);
-    gui_draw_input_box(password,  gui_password,  "ENTER PASSWORD",  gui_active_field == 2, 1);
+    draw_input_box(user_name, username, "ENTER USER NAME", active_field == 1, 0);
+    draw_input_box(password,  password,  "ENTER PASSWORD",  active_field == 2, 1);
 
-    if (gui_auth_msg[0] != '\0')
+    if (auth_msg[0] != '\0')
     {
-        DrawTextEx(text, gui_auth_msg, (Vector2){(float)x, (float)(y + 270)}, 26, 1, RED);
+        DrawTextEx(text, auth_msg, (Vector2){(float)x, (float)(y + 270)}, 26, 1, RED);
     }
 
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
@@ -351,23 +351,23 @@ void login_page(void)
     if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
         User user;
-        AuthResult result = auth_login(gui_username, gui_password, &user);
+        AuthResult result = auth_login(username, password, &user);
         if (result == AUTH_OK)
         {
             stats_begin_session(user.username, 0);
-            gui_clear_auth_inputs();
+            clear_auth_inputs();
             PAGE_WINDOW = MAIN_MENU;
         }
         else
         {
-            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "%s", auth_result_message(result));
+            snprintf(auth_msg, sizeof(auth_msg), "%s", auth_result_message(result));
             if (result == AUTH_WRONG_PASSWORD)
-                gui_password[0] = '\0';
+                password[0] = '\0';
         }
     }
     if (CheckCollisionPointRec(mouse_location, back))
     {
-        gui_clear_auth_inputs();
+        clear_auth_inputs();
         PAGE_WINDOW = HOME;
     }
 }
@@ -389,27 +389,27 @@ void registration_page(void)
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         Vector2 m = GetMousePosition();
-        if (CheckCollisionPointRec(m, user_name)) gui_active_field = 1;
-        else if (CheckCollisionPointRec(m, password)) gui_active_field = 2;
-        else if (CheckCollisionPointRec(m, confirm_password)) gui_active_field = 3;
-        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) gui_active_field = 0;
+        if (CheckCollisionPointRec(m, user_name)) active_field = 1;
+        else if (CheckCollisionPointRec(m, password)) active_field = 2;
+        else if (CheckCollisionPointRec(m, confirm_password)) active_field = 3;
+        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) active_field = 0;
     }
 
-    if (IsKeyPressed(KEY_TAB)) gui_active_field = (gui_active_field % 3) + 1;
+    if (IsKeyPressed(KEY_TAB)) active_field = (active_field % 3) + 1;
 
-    if (gui_active_field == 1) gui_read_text_input(gui_username,   (int)sizeof(gui_username));
-    if (gui_active_field == 2) gui_read_text_input(gui_password,   (int)sizeof(gui_password));
-    if (gui_active_field == 3) gui_read_text_input(gui_confirm_pw, (int)sizeof(gui_confirm_pw));
+    if (active_field == 1) read_text_input(username,   (int)sizeof(username));
+    if (active_field == 2) read_text_input(password,   (int)sizeof(password));
+    if (active_field == 3) read_text_input(confirm_pw, (int)sizeof(confirm_pw));
 
     DrawTextEx(title, "Registration", (Vector2){110, 110}, 108, 3, RAYWHITE);
 
-    gui_draw_input_box(user_name,        gui_username,   "ENTER USER NAME",  gui_active_field == 1, 0);
-    gui_draw_input_box(password,         gui_password,   "ENTER PASSWORD",   gui_active_field == 2, 1);
-    gui_draw_input_box(confirm_password, gui_confirm_pw, "CONFIRM PASSWORD", gui_active_field == 3, 1);
+    draw_input_box(user_name,        username,   "ENTER USER NAME",  active_field == 1, 0);
+    draw_input_box(password,         password,   "ENTER PASSWORD",   active_field == 2, 1);
+    draw_input_box(confirm_password, confirm_pw, "CONFIRM PASSWORD", active_field == 3, 1);
 
-    if (gui_auth_msg[0] != '\0')
+    if (auth_msg[0] != '\0')
     {
-        DrawTextEx(text, gui_auth_msg, (Vector2){(float)x, (float)(y + 360)}, 26, 1, RED);
+        DrawTextEx(text, auth_msg, (Vector2){(float)x, (float)(y + 360)}, 26, 1, RED);
     }
 
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
@@ -418,21 +418,21 @@ void registration_page(void)
     if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
         User user;
-        AuthResult result = auth_register(gui_username, gui_password, gui_confirm_pw, &user);
+        AuthResult result = auth_register(username, password, confirm_pw, &user);
         if (result == AUTH_OK)
         {
             stats_begin_session(user.username, 0);
-            gui_clear_auth_inputs();
+            clear_auth_inputs();
             PAGE_WINDOW = HOME;
         }
         else
         {
-            snprintf(gui_auth_msg, sizeof(gui_auth_msg), "%s", auth_result_message(result));
+            snprintf(auth_msg, sizeof(auth_msg), "%s", auth_result_message(result));
         }
     }
     if (CheckCollisionPointRec(mouse_location, back))
     {
-        gui_clear_auth_inputs();
+        clear_auth_inputs();
         PAGE_WINDOW = HOME;
     }
 }
@@ -465,8 +465,8 @@ void main_menu(void)
         PAGE_WINDOW = STATS_PAGE;
     if (CheckCollisionPointRec(mouse_location, logout))
     {
-        gui_clear_auth_inputs();
-        gui_active = 0;
+        clear_auth_inputs();
+        active = 0;
         stats_begin_session("Guest", 1);
         PAGE_WINDOW = HOME;
     }
@@ -520,8 +520,8 @@ void difficulty_page(void)
 
         if (CheckCollisionPointRec(mouse_location, buttons[i]))
         {
-            gui_difficulty = levels[i];
-            gui_active = 0;     /* start a fresh round */
+            difficulty = levels[i];
+            active = 0;     /* start a fresh round */
             PAGE_WINDOW = GAME_INTERFACE;
         }
     }
@@ -536,17 +536,17 @@ void game_interface(void)
 {
     ClearBackground(background);
 
-    if (!gui_active)
+    if (!active)
     {
-        gui_reset_game();
+        reset_game();
     }
 
-    if (gui_status == 0)
+    if (status == 0)
     {
         int ch = GetCharPressed();
         while (ch > 0)
         {
-            gui_process_letter((char)ch);
+            process_letter((char)ch);
             ch = GetCharPressed();
         }
     }
@@ -564,17 +564,17 @@ void game_interface(void)
     Color replay_color  = (Color){85,  185, 169, 255};
 
     DrawRectangleRoundedLines(drawing_hangman, 0.3f, 73, WHITE);
-    draw_hangman_box(drawing_hangman, gui_strikes);
+    draw_hangman_box(drawing_hangman, strikes);
 
     DrawRectangleRoundedLines(text_box_rect, 0.3f, 73, WHITE);
 
     char spaced_word[260] = "";
     int pos = 0;
-    for (int i = 0; i < gui_word_len && pos < (int)sizeof(spaced_word) - 3; i++)
+    for (int i = 0; i < word_len && pos < (int)sizeof(spaced_word) - 3; i++)
     {
-        char show_ch = (gui_status == -1) ? gui_target_word[i] : gui_display_word[i];
+        char show_ch = (status == -1) ? target_word[i] : display_word[i];
         spaced_word[pos++] = show_ch;
-        if (i < gui_word_len - 1)
+        if (i < word_len - 1)
         {
             spaced_word[pos++] = ' ';
         }
@@ -591,30 +591,30 @@ void game_interface(void)
         (Color){220, 95,  95,  255}
     };
     DrawTextEx(title,
-        TextFormat("Difficulty: %s", difficulty_name(gui_difficulty)),
+        TextFormat("Difficulty: %s", difficulty_name(difficulty)),
         (Vector2){(float)(x + 700), (float)(y + 55)},
-        40, 2, level_colors[gui_difficulty]);
+        40, 2, level_colors[difficulty]);
 
     DrawTextEx(text,
-        TextFormat("Attempts Left: %d | Guessed: %d/%d", 6 - gui_strikes, gui_correct, gui_word_len),
+        TextFormat("Attempts Left: %d | Guessed: %d/%d", 6 - strikes, correct, word_len),
         (Vector2){(float)(x + 700), (float)(y + 115)},
         32, 2, RAYWHITE);
 
-    DrawTextEx(text, gui_notice,
+    DrawTextEx(text, notice,
         (Vector2){(float)(x + 700), (float)(y + 370)},
-        28, 2, (gui_status == -1) ? RED : ((gui_status == 1) ? GREEN : insert_txt));
+        28, 2, (status == -1) ? RED : ((status == 1) ? GREEN : insert_txt));
 
-    if (gui_hint_used)
+    if (hint_used)
     {
         DrawTextEx(text, TextFormat("Hint: %s", selected_entry.hint),
             (Vector2){(float)(x + 700), (float)(y + 410)},
             28, 2, hovered_color);
     }
 
-    if (gui_status == 0)
+    if (status == 0)
     {
         /* The hint costs one attempt, but it may never use up the last one. */
-        int hint_available = !gui_hint_used && gui_strikes < 5;
+        int hint_available = !hint_used && strikes < 5;
 
         if (hint_available)
         {
@@ -623,7 +623,7 @@ void game_interface(void)
         else
         {
             /* Greyed out, with no hover colour, so it is clear it can't be clicked. */
-            const char *label = gui_hint_used ? "HINT USED" : "NO HINT";
+            const char *label = hint_used ? "HINT USED" : "NO HINT";
             Vector2 size = MeasureTextEx(title, label, 36, 1);
             DrawRectangleRounded(hint_btn, 0.7f, 73, (Color){70, 78, 92, 255});
             DrawTextEx(title, label,
@@ -636,23 +636,23 @@ void game_interface(void)
         {
             if (hint_available)
             {
-                gui_hint_used = 1;
-                gui_strikes++;
-                snprintf(gui_notice, sizeof(gui_notice), "Hint revealed! It cost you one attempt.");
+                hint_used = 1;
+                strikes++;
+                snprintf(notice, sizeof(notice), "Hint revealed! It cost you one attempt.");
             }
-            else if (!gui_hint_used)
+            else if (!hint_used)
             {
-                snprintf(gui_notice, sizeof(gui_notice), "No hint: you only have one attempt left!");
+                snprintf(notice, sizeof(notice), "No hint: you only have one attempt left!");
             }
         }
     }
 
-    if (gui_status != 0)
+    if (status != 0)
     {
         draw_button_ex(play_again_btn, replay_color, "PLAY AGAIN", 36, title, RAYWHITE);
         if (CheckCollisionPointRec(mouse_location, play_again_btn))
         {
-            gui_reset_game();
+            reset_game();
         }
     }
 
@@ -660,7 +660,7 @@ void game_interface(void)
 
     if (CheckCollisionPointRec(mouse_location, back))
     {
-        gui_active = 0;
+        active = 0;
         PAGE_WINDOW = MAIN_MENU;
     }
 }
