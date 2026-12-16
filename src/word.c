@@ -265,7 +265,7 @@ static const WORDS words[] = {
     {"Yarn", "Spun wool"},
     {"Altar", "Offering table"},
     {"Brine", "Salt water"},
-    {"Cove", "Smallbay"},
+    {"Cove", "Small bay"},
     {"Dross", "Waste slag"},
     {"Elixir", "Magic potion"},
     {"Grist", "Grinding grain"},
@@ -295,7 +295,7 @@ static const WORDS words[] = {
     {"Galleon", "Large ship"},
     {"Hovel", "Shabby hut"},
     {"Indent", "Edge notch"},
-    {"Jute", "Fiberplant"},
+    {"Jute", "Fiber plant"},
     {"Kelp", "Sea kelp"},
     {"Lagoon", "Shallow lagoon"},
     {"Moor", "Open heath"},
@@ -347,7 +347,7 @@ static const WORDS words[] = {
     {"Summer", "Warmest season"},
     {"Pencil", "Writing tool with graphite"},
     {"Bottle", "Container for liquids"},
-    {"Camere", "Device for taking pictures"},
+    {"Camera", "Device for taking pictures"},
     {"Orange", "Citrus fruit"},
     {"Rabbit", "Long-eared hopping animal"},
     {"Monkey", "Tree-climbing primate"},
@@ -497,7 +497,7 @@ static const WORDS words[] = {
     {"Gondola", "Narrow canal boat"},
     {"Hourglass", "Sand timekeeper"},
     {"Looming-loom", "Shuttle weaving machine"},
-    {"sundial", "Shadow timekeeper"}
+    {"Sundial", "Shadow timekeeper"}
 };
 
 
