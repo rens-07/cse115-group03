@@ -4,11 +4,11 @@
 #include <ctype.h>
 #include "auth.h"
 
-#define USER_DATA_FILE "users.txt"
-#define USER_TEMP_FILE "users_temp.txt"
+#define USER_DATA_FILE "data/users.txt"
+#define USER_TEMP_FILE "data/users_temp.txt"
 
 /* ------------------------------------------------------------------ */
-/* Helpers                                                             */
+/* Helpers                                                            */
 /* ------------------------------------------------------------------ */
 
 static int is_valid_username(const char *username)
@@ -33,8 +33,8 @@ static int user_exists(const char *username, User *found_user)
         return 0;
 
     User temp;
-    while (fscanf(fp, "%49s %49s %d %d",
-                  temp.username, temp.password) == 4)
+    while (fscanf(fp, "%49s %49s",
+                  temp.username, temp.password) == 2)
     {
         if (strcmp(temp.username, username) == 0)
         {
@@ -78,7 +78,7 @@ AuthResult auth_register(const char *username, const char *password,
 
     encrypt_password(new_user.password);
 
-    fprintf(fp, "%s %s %d %d\n",
+    fprintf(fp, "%s %s\n",
             new_user.username, new_user.password);
     fclose(fp);
 
