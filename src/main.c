@@ -3,6 +3,7 @@
 #include <string.h>
 #include <raylib.h>
 #include <time.h>
+#include <ctype.h>
 #include "game.h"
 #include "interface.h"
 #include "word.h"
@@ -19,9 +20,25 @@ int main(void)
     word_selector();
 
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HANGMAN");
+    SetTargetFPS(60);
 
-    title = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Semibold.ttf", 160, NULL, 0);
+    title = LoadFontEx("Assets/AtkinsonHyperlegibleNext-SemiBold.ttf", 160, NULL, 0);
+    if (!IsFontValid(title))    
+    {
+        printf("Loading Font - title: Failed\n");
+        CloseWindow();
+        return 1;
+    }
+    
     text = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Regular.ttf", 48, NULL, 0);
+
+    if (!IsFontValid(text))
+    {
+        printf("Loading Font - text: Failed\n");
+        UnloadFont(title);
+        CloseWindow();
+        return 1;
+    }
 
     while (!WindowShouldClose())
     {
@@ -37,6 +54,8 @@ int main(void)
         EndDrawing();
     }
 
+    UnloadFont(title);
+    UnloadFont(text);
     CloseWindow();
 
     return 0;
