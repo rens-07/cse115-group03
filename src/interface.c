@@ -314,10 +314,10 @@ void login_page(void)
     int x = (SCREEN_WIDTH  - 700) / 2;
     int y = (SCREEN_HEIGHT - 250) / 2;
 
-    Rectangle user_name = {x,       y,       700, 70};
-    Rectangle password  = {x,       y + 90,  700, 70};
-    Rectangle enter     = {x + 500, y + 180, 200, 70};
-    Rectangle back      = {x,       y + 180, 200, 70};
+    Rectangle user_name     = {x,       y,       700, 70};
+    Rectangle password_box  = {x,       y + 90,  700, 70};
+    Rectangle enter         = {x + 500, y + 180, 200, 70};
+    Rectangle back          = {x,       y + 180, 200, 70};
 
     Color back_button  = (Color){235, 239, 243, 255};
     Color enter_button = (Color){85,  185, 169, 255};
@@ -326,7 +326,7 @@ void login_page(void)
     {
         Vector2 m = GetMousePosition();
         if (CheckCollisionPointRec(m, user_name)) active_field = 1;
-        else if (CheckCollisionPointRec(m, password)) active_field = 2;
+        else if (CheckCollisionPointRec(m, password_box)) active_field = 2;
         else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) active_field = 0;
     }
 
@@ -338,7 +338,7 @@ void login_page(void)
     DrawTextEx(title, "Login", (Vector2){310, 110}, 108, 3, RAYWHITE);
 
     draw_input_box(user_name, username, "ENTER USER NAME", active_field == 1, 0);
-    draw_input_box(password,  password,  "ENTER PASSWORD",  active_field == 2, 1);
+    draw_input_box(password_box,  password,  "ENTER PASSWORD",  active_field == 2, 1);
 
     if (auth_msg[0] != '\0')
     {
@@ -377,11 +377,11 @@ void registration_page(void)
     int x = (SCREEN_WIDTH  - 700) / 2;
     int y = (SCREEN_HEIGHT - 250) / 2;
 
-    Rectangle user_name        = {x,       y,       700, 70};
-    Rectangle password         = {x,       y + 90,  700, 70};
-    Rectangle confirm_password = {x,       y + 180, 700, 70};
-    Rectangle enter            = {x + 500, y + 270, 200, 70};
-    Rectangle back             = {x,       y + 270, 200, 70};
+    Rectangle user_name             = {x,       y,       700, 70};
+    Rectangle password_box          = {x,       y + 90,  700, 70};
+    Rectangle confirm_password_box  = {x,       y + 180, 700, 70};
+    Rectangle enter                 = {x + 500, y + 270, 200, 70};
+    Rectangle back                  = {x,       y + 270, 200, 70};
 
     Color back_button  = (Color){235, 239, 243, 255};
     Color enter_button = (Color){85,  185, 169, 255};
@@ -390,8 +390,8 @@ void registration_page(void)
     {
         Vector2 m = GetMousePosition();
         if (CheckCollisionPointRec(m, user_name)) active_field = 1;
-        else if (CheckCollisionPointRec(m, password)) active_field = 2;
-        else if (CheckCollisionPointRec(m, confirm_password)) active_field = 3;
+        else if (CheckCollisionPointRec(m, password_box)) active_field = 2;
+        else if (CheckCollisionPointRec(m, confirm_password_box)) active_field = 3;
         else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) active_field = 0;
     }
 
@@ -404,8 +404,8 @@ void registration_page(void)
     DrawTextEx(title, "Registration", (Vector2){110, 110}, 108, 3, RAYWHITE);
 
     draw_input_box(user_name,        username,   "ENTER USER NAME",  active_field == 1, 0);
-    draw_input_box(password,         password,   "ENTER PASSWORD",   active_field == 2, 1);
-    draw_input_box(confirm_password, confirm_pw, "CONFIRM PASSWORD", active_field == 3, 1);
+    draw_input_box(password_box,         password,   "ENTER PASSWORD",   active_field == 2, 1);
+    draw_input_box(confirm_password_box, confirm_pw, "CONFIRM PASSWORD", active_field == 3, 1);
 
     if (auth_msg[0] != '\0')
     {
