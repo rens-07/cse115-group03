@@ -423,7 +423,7 @@ void registration_page(void)
         {
             stats_begin_session(user.username, 0);
             gui_clear_auth_inputs();
-            PAGE_WINDOW = MAIN_MENU;
+            PAGE_WINDOW = HOME;
         }
         else
         {
