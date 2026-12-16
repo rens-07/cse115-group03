@@ -3,7 +3,7 @@
 # Define required raylib variables
 PROJECT_NAME       ?= Hangman
 RAYLIB_VERSION     ?= 5.0.0
-RAYLIB_PATH        ?= ..\..
+RAYLIB_PATH        ?= C:/raylib/raylib
 COMPILER_PATH      ?= C:/raylib/w64devkit/bin
 PLATFORM           ?= PLATFORM_DESKTOP
 
@@ -211,14 +211,13 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 clean:
 ifeq ($(PLATFORM),PLATFORM_DESKTOP)
     ifeq ($(PLATFORM_OS),WINDOWS)
-		-del /q *.o
-		if exist "$(PROJECT_NAME)$(EXT)" del /q "$(PROJECT_NAME)$(EXT)"
+		        rm -f $(OBJS) "$(PROJECT_NAME)$(EXT)"
     endif
     ifeq ($(PLATFORM_OS),LINUX)
-		rm -f *.o "$(PROJECT_NAME)$(EXT)"
+		rm -f $(OBJS) "$(PROJECT_NAME)$(EXT)"
     endif
     ifeq ($(PLATFORM_OS),OSX)
-		rm -f *.o "$(PROJECT_NAME)$(EXT)"
+		rm -f $(OBJS) "$(PROJECT_NAME)$(EXT)"
     endif
 endif
 	@echo Cleaning done
