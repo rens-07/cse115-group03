@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "player_stats.h"
+#include "interface.h"
 
-StatRecord active_stats = {"Guest", 0, 0, 0, 0, 0};
+StatRecord active_stats = {"GUEST", 0, 0, 0, 0, 0};
 static int guest_session = 1;
 
 static void reset_record(StatRecord *rec, const char *name)
@@ -78,7 +79,7 @@ void stats_begin_session(const char *player_name, int is_guest)
     guest_session = is_guest;
     if (is_guest || player_name == NULL || player_name[0] == '\0')
     {
-        reset_record(&active_stats, "Guest");
+        reset_record(&active_stats, "GUEST");
         return;
     }
 
@@ -130,7 +131,9 @@ void render_stats_view(Vector2 click_pos, int screen_w, int screen_h, Color card
 
     Rectangle header_bar = {(float)start_x, (float)start_y, (float)container_w, 80.0f};
     DrawRectangleRounded(header_bar, 0.25f, 16, accent);
-    DrawText(TextFormat("STATS : %s", active_stats.player_name), start_x + 30, start_y + 24, 32, WHITE);
+    DrawTextEx(title, TextFormat("STATS : %s", active_stats.player_name), 
+        (Vector2){start_x + 30, start_y + 24},
+        32, 1, WHITE);
 
     int card_w = 365;
     int card_h = 115;
@@ -156,13 +159,16 @@ void render_stats_view(Vector2 click_pos, int screen_w, int screen_h, Color card
     for (int i = 0; i < 4; i++)
     {
         DrawRectangleRounded(cards[i], 0.2f, 16, card_bg);
-        DrawText(labels[i], (int)cards[i].x + 24, (int)cards[i].y + 20, 20, LIGHTGRAY);
-        DrawText(values[i], (int)cards[i].x + 24, (int)cards[i].y + 56, 32, WHITE);
+        DrawTextEx(title, labels[i],
+            (Vector2){cards[i].x + 24, (int)cards[i].y + 20},
+            20, 1, LIGHTGRAY);
+        DrawTextEx(title, values[i],
+            (Vector2){cards[i].x + 24, (int)cards[i].y + 56},
+            32, 1, WHITE);
     }
 
     Rectangle back_btn = {(float)start_x, (float)(row2_y + card_h + 35), 180.0f, 55.0f};
-    DrawRectangleRounded(back_btn, 0.5f, 16, RAYWHITE);
-    DrawText("RETURN", (int)back_btn.x + 42, (int)back_btn.y + 16, 22, BLACK);
+    draw_button(back_btn, "RETURN", 36, title);
 
     if (back_clicked != NULL)
     {

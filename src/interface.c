@@ -304,7 +304,7 @@ void home_page(void)
     }
     if (CheckCollisionPointRec(mouse_location, guest))
     {
-        stats_begin_session("Guest", 1);
+        stats_begin_session("GUEST", 1);
         PAGE_WINDOW = MAIN_MENU;
     }
 }

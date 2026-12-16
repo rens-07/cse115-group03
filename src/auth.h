@@ -13,8 +13,6 @@
 typedef struct {
     char username[MAX_USERNAME];
     char password[MAX_PASSWORD];
-    int wins;
-    int losses;
 } User;
 
 typedef enum {

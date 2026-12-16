@@ -34,7 +34,7 @@ static int user_exists(const char *username, User *found_user)
 
     User temp;
     while (fscanf(fp, "%49s %49s %d %d",
-                  temp.username, temp.password, &temp.wins, &temp.losses) == 4)
+                  temp.username, temp.password) == 4)
     {
         if (strcmp(temp.username, username) == 0)
         {
@@ -79,7 +79,7 @@ AuthResult auth_register(const char *username, const char *password,
     encrypt_password(new_user.password);
 
     fprintf(fp, "%s %s %d %d\n",
-            new_user.username, new_user.password, new_user.wins, new_user.losses);
+            new_user.username, new_user.password);
     fclose(fp);
 
     if (out_user != NULL)
@@ -147,8 +147,10 @@ const char *auth_result_message(AuthResult result)
     return "Unknown error.";
 }
 
+
+
 /* ------------------------------------------------------------------ */
-/* Terminal version                                                    */
+/* Terminal version                                                   */
 /* ------------------------------------------------------------------ */
 
 static void clear_input_buffer(void)
@@ -224,7 +226,7 @@ int handle_login_interface(User *logged_in_user)
         if (result == AUTH_OK)
         {
             printf("\n[+] Welcome, %s (Wins: %d | Losses: %d)\n",
-                   logged_in_user->username, logged_in_user->wins, logged_in_user->losses);
+                   logged_in_user->username);
             return 1;
         }
         printf("\n[!] %s\n", auth_result_message(result));
@@ -245,10 +247,10 @@ void save_user_stats(const User *updated_user)
 
     User temp;
     while (fscanf(fp, "%49s %49s %d %d",
-                  temp.username, temp.password, &temp.wins, &temp.losses) == 4)
+                  temp.username, temp.password) == 4)
     {
         const User *row = (strcmp(temp.username, updated_user->username) == 0) ? updated_user : &temp;
-        fprintf(temp_fp, "%s %s %d %d\n", row->username, row->password, row->wins, row->losses);
+        fprintf(temp_fp, "%s %s %d %d\n", row->username, row->password);
     }
 
     fclose(fp);
