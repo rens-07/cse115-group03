@@ -351,7 +351,12 @@ void login_page(void)
     if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
         User user;
-        AuthResult result = auth_login(username, password, &user);
+        char copy_pass[MAX_PASSWORD];
+        
+        strcpy(copy_pass, password);
+        encrypt_password(copy_pass);
+
+        AuthResult result = auth_login(username, copy_pass, &user);
         if (result == AUTH_OK)
         {
             stats_begin_session(user.username, 0);
