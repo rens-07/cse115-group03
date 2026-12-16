@@ -18,6 +18,7 @@ typedef struct
 
 extern StatRecord active_stats;
 extern Font title;
+extern int stat_saved;
 
 void stats_begin_session(const char *player_name, int is_guest);
 void stats_commit_match(int is_victory);

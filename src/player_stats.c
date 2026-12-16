@@ -3,6 +3,9 @@
 #include "player_stats.h"
 #include "interface.h"
 
+
+int stat_saved = 1;
+
 StatRecord active_stats = {"GUEST", 0, 0, 0, 0, 0};
 static int guest_session = 1;
 
@@ -40,18 +43,21 @@ static int read_record_from_disk(const char *name, StatRecord *out_rec)
 static void write_record_to_disk(const StatRecord *rec)
 {
     FILE *bin = fopen(STAT_DATA_PATH, "rb+");
+    
+    stat_saved = 1;
     if (bin == NULL)
     {
         bin = fopen(STAT_DATA_PATH, "wb");
         if (bin == NULL)
         {
+            stat_saved = 0;
             return;
         }
-        fwrite(rec, sizeof(StatRecord), 1, bin);
+        if (fwrite(rec, sizeof(StatRecord), 1, bin) == 0)
+            stat_saved = 0;
         fclose(bin);
         return;
     }
-
     StatRecord buf;
     int updated = 0;
     while (fread(&buf, sizeof(StatRecord), 1, bin) == 1)
@@ -59,7 +65,8 @@ static void write_record_to_disk(const StatRecord *rec)
         if (strcmp(buf.player_name, rec->player_name) == 0)
         {
             fseek(bin, -(long)sizeof(StatRecord), SEEK_CUR);
-            fwrite(rec, sizeof(StatRecord), 1, bin);
+            if (fwrite(rec, sizeof(StatRecord), 1, bin) == 0)
+                stat_saved = 0;
             updated = 1;
             break;
         }
@@ -68,7 +75,8 @@ static void write_record_to_disk(const StatRecord *rec)
     if (!updated)
     {
         fseek(bin, 0, SEEK_END);
-        fwrite(rec, sizeof(StatRecord), 1, bin);
+        if (fwrite(rec, sizeof(StatRecord), 1, bin) == 0)
+            stat_saved = 0;
     }
 
     fclose(bin);
@@ -76,6 +84,7 @@ static void write_record_to_disk(const StatRecord *rec)
 
 void stats_begin_session(const char *player_name, int is_guest)
 {
+    stat_saved = 1;
     guest_session = is_guest;
     if (is_guest || player_name == NULL || player_name[0] == '\0')
     {
@@ -173,5 +182,14 @@ void render_stats_view(Vector2 click_pos, int screen_w, int screen_h, Color card
     if (back_clicked != NULL)
     {
         *back_clicked = CheckCollisionPointRec(click_pos, back_btn) ? 1 : 0;
+    }
+
+    if (stat_saved == 0)
+    {
+        char* warning = "WARNING: Your stats could not be saved!";
+        Vector2 text_width = MeasureTextEx(title, warning, 30, 2);
+        DrawTextEx(title, warning, 
+            (Vector2){(SCREEN_WIDTH - text_width.x) / 2, 100},
+            30, 2, RED);
     }
 }
