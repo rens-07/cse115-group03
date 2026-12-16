@@ -76,6 +76,8 @@ AuthResult auth_register(const char *username, const char *password,
     strncpy(new_user.username, username, MAX_USERNAME - 1);
     strncpy(new_user.password, password, MAX_PASSWORD - 1);
 
+    encrypt_password(new_user.password);
+
     fprintf(fp, "%s %s %d %d\n",
             new_user.username, new_user.password, new_user.wins, new_user.losses);
     fclose(fp);
@@ -85,6 +87,32 @@ AuthResult auth_register(const char *username, const char *password,
     return AUTH_OK;
 }
 
+void encrypt_password(char pass[])
+{
+    unsigned int i, ch;
+
+    for (i = 0; pass[i] != '\0'; ++i)
+    {
+        if (!isalnum(pass[i]))      continue;
+
+        if (isdigit(pass[i]))
+        {
+            pass[i] = '0' + ((unsigned int)pass[i] - '0' + 7) % 10;
+            continue;
+        }
+        
+        ch = tolower(pass[i]);
+
+        ch = 'a' + (ch - 'a' + 7) % 26;
+
+        if (islower(pass[i]))   
+            pass[i] = (char)ch;
+        else                    
+            pass[i] = (char)(ch - 32);
+    }
+
+}
+
 AuthResult auth_login(const char *username, const char *password, User *out_user)
 {
     if (username[0] == '\0' || password[0] == '\0')
@@ -92,8 +120,8 @@ AuthResult auth_login(const char *username, const char *password, User *out_user
 
     User stored;
     if (!user_exists(username, &stored))
-        return AUTH_USER_NOT_FOUND;
-
+        return AUTH_USER_NOT_FOUND;    
+    
     if (strcmp(stored.password, password) != 0)
         return AUTH_WRONG_PASSWORD;
 

@@ -39,5 +39,6 @@ const char *auth_result_message(AuthResult result);
 void show_login_banner(void);
 int handle_login_interface(User *logged_in_user);
 void save_user_stats(const User *user);
+void encrypt_password(char pass[]);
 
 #endif
