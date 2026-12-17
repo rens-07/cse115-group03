@@ -57,216 +57,6 @@ static void clear_auth_inputs(void)
     auth_msg[0] = '\0';
 }
 
-static void read_text_input(char *buf, int max_len)
-{
-    int ch = GetCharPressed();
-    while (ch > 0)
-    {
-        if (ch >= 32 && ch <= 126 && ch != ' ')
-        {
-            int len = (int)strlen(buf);
-            if (len < max_len - 1)
-            {
-                buf[len] = (char)ch;
-                buf[len + 1] = '\0';
-            }
-        }
-        ch = GetCharPressed();
-    }
-
-    if (IsKeyPressed(KEY_BACKSPACE))
-    {
-        int len = (int)strlen(buf);
-        if (len > 0)
-        {
-            buf[len - 1] = '\0';
-        }
-    }
-}
-
-static void draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int* show_letters)
-{
-    char shown[64] = "";
-
-    if (value[0] == '\0')
-    {
-        snprintf(shown, sizeof(shown), "%s", placeholder);
-        if (*show_letters != -1)    inserted = 0;
-    }
-    else if (!*show_letters)
-    {
-        int len = (int)strlen(value);
-        if (len >= (int)sizeof(shown)) len = (int)sizeof(shown) - 1;
-        for (int i = 0; i < len; i++) 
-        {
-            shown[i] = '*';
-        }
-        shown[len] = '\0';
-        if (*show_letters != -1)   inserted = 1;
-    }
-    else
-    {
-        snprintf(shown, sizeof(shown), "%s", value);
-        if (*show_letters != -1)   inserted = 1;
-    }
-
-    mask_password(box, show_letters);
-    inserted = 0;
-
-    if (is_active)
-    {
-        DrawRectangleRoundedLines(box, 0.27f, 73, hovered_color);
-    }
-
-    float font_size = 27.0f;
-    Color txt_col = (value[0] == '\0') ? insert_txt : RAYWHITE;
-    DrawTextEx(text, shown,
-        (Vector2){box.x + 17, box.y + (box.height - font_size) / 2.0f},
-        font_size, 1, txt_col);
-}
-
-static void reset_game(void)
-{
-    word_selector_by_difficulty(difficulty);
-
-    memset(target_word, 0, sizeof(target_word));
-    memset(display_word, 0, sizeof(display_word));
-    memset(guessed, 0, sizeof(guessed));
-
-    strncpy(target_word, selected_entry.word, sizeof(target_word) - 1);
-    target_word[sizeof(target_word) - 1] = '\0';
-
-    word_len = 0;
-    correct = 0;
-    while (target_word[word_len] != '\0')
-    {
-        char ch = target_word[word_len];
-        if (ch >= 'a' && ch <= 'z')
-        {
-            ch = (char)(ch - ('a' - 'A'));
-            target_word[word_len] = ch;
-        }
-
-        if (ch >= 'A' && ch <= 'Z')
-        {
-            display_word[word_len] = '_';
-        }
-        else
-        {
-            /* Characters like '-' can't be typed as a guess, so show them from the start. */
-            display_word[word_len] = ch;
-            correct++;
-        }
-        word_len++;
-    }
-    display_word[word_len] = '\0';
-
-    strikes = 0;
-    hint_used = 0;
-    status = 0;
-    stats_saved = 0;
-    snprintf(notice, sizeof(notice), "Type A-Z on your keyboard to guess a letter.");
-    active = 1;
-}
-
-static void process_letter(char ch)
-{
-    if (status != 0)
-        return;
-
-    if (ch >= 'a' && ch <= 'z')
-        ch = (char)(ch - ('a' - 'A'));
-
-    if (ch < 'A' || ch > 'Z')
-        return;
-
-    int idx = ch - 'A';
-    if (guessed[idx])
-    {
-        snprintf(notice, sizeof(notice), "Letter '%c' already guessed!", ch);
-        return;
-    }
-
-    guessed[idx] = 1;
-
-    int found = 0;
-    for (int i = 0; i < word_len; i++)
-    {
-        if (target_word[i] == ch && display_word[i] == '_')
-        {
-            display_word[i] = ch;
-            correct++;
-            found = 1;
-        }
-    }
-
-    if (!found)
-    {
-        strikes++;
-        snprintf(notice, sizeof(notice), "Wrong guess: '%c' (%d/6 strikes)", ch, strikes);
-    }
-    else
-    {
-        snprintf(notice, sizeof(notice), "Nice! '%c' is in the word.", ch);
-    }
-
-    if (correct == word_len && word_len > 0)
-    {
-        status = 1;
-        snprintf(notice, sizeof(notice), "You Won! Word: %s", target_word);
-        if (!stats_saved)
-        {
-            stats_commit_match(1);
-            stats_saved = 1;
-        }
-    }
-    else if (strikes >= 6)
-    {
-        status = -1;
-        snprintf(notice, sizeof(notice), "You Failed! Word: %s", target_word);
-        if (!stats_saved)
-        {
-            stats_commit_match(0);
-            stats_saved = 1;
-        }
-    }
-}
-
-static void draw_hangman_box(Rectangle box, int strikes)
-{
-    float base_x = box.x + 110.0f;
-    float base_y = box.y + box.height - 70.0f;
-    float pole_top_y = box.y + 70.0f;
-    float beam_end_x = base_x + 210.0f;
-    float rope_end_y = pole_top_y + 65.0f;
-
-    DrawLineEx((Vector2){base_x - 50.0f, base_y}, (Vector2){base_x + 70.0f, base_y}, 6.0f, RAYWHITE);
-    DrawLineEx((Vector2){base_x, base_y}, (Vector2){base_x, pole_top_y}, 6.0f, RAYWHITE);
-    DrawLineEx((Vector2){base_x, pole_top_y}, (Vector2){beam_end_x, pole_top_y}, 6.0f, RAYWHITE);
-    DrawLineEx((Vector2){beam_end_x, pole_top_y}, (Vector2){beam_end_x, rope_end_y}, 4.0f, RAYWHITE);
-
-    float head_r = 34.0f;
-    float head_cy = rope_end_y + head_r;
-    float body_top_y = head_cy + head_r;
-    float body_bot_y = body_top_y + 105.0f;
-    float arm_y = body_top_y + 30.0f;
-
-    if (strikes >= 1)
-        DrawRing(
-            (Vector2){(int)beam_end_x, (int)head_cy},
-            head_r - 5, head_r, 0, 360, 10000, RAYWHITE);
-    if (strikes >= 2)
-        DrawLineEx((Vector2){beam_end_x, body_top_y}, (Vector2){beam_end_x, body_bot_y}, 5.0f, RAYWHITE);
-    if (strikes >= 3)
-        DrawLineEx((Vector2){beam_end_x, arm_y}, (Vector2){beam_end_x - 55.0f, arm_y + 45.0f}, 5.0f, RAYWHITE);
-    if (strikes >= 4)
-        DrawLineEx((Vector2){beam_end_x, arm_y}, (Vector2){beam_end_x + 55.0f, arm_y + 45.0f}, 5.0f, RAYWHITE);
-    if (strikes >= 5)
-        DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x - 50.0f, body_bot_y + 65.0f}, 5.0f, RAYWHITE);
-    if (strikes >= 6)
-        DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x + 50.0f, body_bot_y + 65.0f}, 5.0f, RAYWHITE);
-}
-
 void page_selector(void)
 {
     ClearBackground(backgrounds[0]);
@@ -308,12 +98,12 @@ void welcome_window_page(void)
     Vector2 text = MeasureTextEx(title, "Welcome to Hangman", 72, 3);
 
     Rectangle login        = {280,  y, width, height};
-    Rectangle registration = {650,  y, width, height};
-    Rectangle guest        = {1020,  y,  width, height};
+    Rectangle registration = {1020, y, width, height};
+    Rectangle guest        = {650,  y,  width, height};
 
     DrawTextEx(title, "Welcome to Hangman", (Vector2){(SCREEN_WIDTH - text.x) / 2, 270}, 72, 3, RAYWHITE);
     draw_button(login, "LOGIN", 24, title);
-    draw_button(registration, "REGISTRATION", 24, title);
+    draw_button(registration, "REGISTRATION", 20, title);
     draw_button(guest, "GUEST MODE", 20, title);
 
     if (CheckCollisionPointRec(mouse_location, login))
@@ -521,7 +311,9 @@ void stats_page(void)
     int back_clicked = 0;
     Color card_bg = (Color){36, 50, 73, 255};
     Color accent  = (Color){85, 185, 169, 255};
-
+    
+    ClearBackground(backgrounds[TH]);
+    
     render_stats_view(mouse_location, SCREEN_WIDTH, SCREEN_HEIGHT, card_bg, accent, &back_clicked);
 
     if (back_clicked)
@@ -868,6 +660,216 @@ void draw_button_ex(Rectangle button, Color btn_color, const char* label,
             button.x + (button.width - text_size.x) / 2,
             button.y + (button.height - text_size.y) / 2},
         font_size, 1, font_color);
+}
+
+static void read_text_input(char *buf, int max_len)
+{
+    int ch = GetCharPressed();
+    while (ch > 0)
+    {
+        if (ch >= 32 && ch <= 126 && ch != ' ')
+        {
+            int len = (int)strlen(buf);
+            if (len < max_len - 1)
+            {
+                buf[len] = (char)ch;
+                buf[len + 1] = '\0';
+            }
+        }
+        ch = GetCharPressed();
+    }
+
+    if (IsKeyPressed(KEY_BACKSPACE))
+    {
+        int len = (int)strlen(buf);
+        if (len > 0)
+        {
+            buf[len - 1] = '\0';
+        }
+    }
+}
+
+static void draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int* show_letters)
+{
+    char shown[64] = "";
+
+    if (value[0] == '\0')
+    {
+        snprintf(shown, sizeof(shown), "%s", placeholder);
+        if (*show_letters != -1)    inserted = 0;
+    }
+    else if (!*show_letters)
+    {
+        int len = (int)strlen(value);
+        if (len >= (int)sizeof(shown)) len = (int)sizeof(shown) - 1;
+        for (int i = 0; i < len; i++) 
+        {
+            shown[i] = '*';
+        }
+        shown[len] = '\0';
+        if (*show_letters != -1)   inserted = 1;
+    }
+    else
+    {
+        snprintf(shown, sizeof(shown), "%s", value);
+        if (*show_letters != -1)   inserted = 1;
+    }
+
+    mask_password(box, show_letters);
+    inserted = 0;
+
+    if (is_active)
+    {
+        DrawRectangleRoundedLines(box, 0.27f, 73, hovered_color);
+    }
+
+    float font_size = 27.0f;
+    Color txt_col = (value[0] == '\0') ? insert_txt : RAYWHITE;
+    DrawTextEx(text, shown,
+        (Vector2){box.x + 17, box.y + (box.height - font_size) / 2.0f},
+        font_size, 1, txt_col);
+}
+
+static void reset_game(void)
+{
+    word_selector_by_difficulty(difficulty);
+
+    memset(target_word, 0, sizeof(target_word));
+    memset(display_word, 0, sizeof(display_word));
+    memset(guessed, 0, sizeof(guessed));
+
+    strncpy(target_word, selected_entry.word, sizeof(target_word) - 1);
+    target_word[sizeof(target_word) - 1] = '\0';
+
+    word_len = 0;
+    correct = 0;
+    while (target_word[word_len] != '\0')
+    {
+        char ch = target_word[word_len];
+        if (ch >= 'a' && ch <= 'z')
+        {
+            ch = (char)(ch - ('a' - 'A'));
+            target_word[word_len] = ch;
+        }
+
+        if (ch >= 'A' && ch <= 'Z')
+        {
+            display_word[word_len] = '_';
+        }
+        else
+        {
+            /* Characters like '-' can't be typed as a guess, so show them from the start. */
+            display_word[word_len] = ch;
+            correct++;
+        }
+        word_len++;
+    }
+    display_word[word_len] = '\0';
+
+    strikes = 0;
+    hint_used = 0;
+    status = 0;
+    stats_saved = 0;
+    snprintf(notice, sizeof(notice), "Type A-Z on your keyboard to guess a letter.");
+    active = 1;
+}
+
+static void process_letter(char ch)
+{
+    if (status != 0)
+        return;
+
+    if (ch >= 'a' && ch <= 'z')
+        ch = (char)(ch - ('a' - 'A'));
+
+    if (ch < 'A' || ch > 'Z')
+        return;
+
+    int idx = ch - 'A';
+    if (guessed[idx])
+    {
+        snprintf(notice, sizeof(notice), "Letter '%c' already guessed!", ch);
+        return;
+    }
+
+    guessed[idx] = 1;
+
+    int found = 0;
+    for (int i = 0; i < word_len; i++)
+    {
+        if (target_word[i] == ch && display_word[i] == '_')
+        {
+            display_word[i] = ch;
+            correct++;
+            found = 1;
+        }
+    }
+
+    if (!found)
+    {
+        strikes++;
+        snprintf(notice, sizeof(notice), "Wrong guess: '%c' (%d/6 strikes)", ch, strikes);
+    }
+    else
+    {
+        snprintf(notice, sizeof(notice), "Nice! '%c' is in the word.", ch);
+    }
+
+    if (correct == word_len && word_len > 0)
+    {
+        status = 1;
+        snprintf(notice, sizeof(notice), "You Won! Word: %s", target_word);
+        if (!stats_saved)
+        {
+            stats_commit_match(1);
+            stats_saved = 1;
+        }
+    }
+    else if (strikes >= 6)
+    {
+        status = -1;
+        snprintf(notice, sizeof(notice), "You Failed! Word: %s", target_word);
+        if (!stats_saved)
+        {
+            stats_commit_match(0);
+            stats_saved = 1;
+        }
+    }
+}
+
+static void draw_hangman_box(Rectangle box, int strikes)
+{
+    float base_x = box.x + 110.0f;
+    float base_y = box.y + box.height - 70.0f;
+    float pole_top_y = box.y + 70.0f;
+    float beam_end_x = base_x + 210.0f;
+    float rope_end_y = pole_top_y + 65.0f;
+
+    DrawLineEx((Vector2){base_x - 50.0f, base_y}, (Vector2){base_x + 70.0f, base_y}, 6.0f, RAYWHITE);
+    DrawLineEx((Vector2){base_x, base_y}, (Vector2){base_x, pole_top_y}, 6.0f, RAYWHITE);
+    DrawLineEx((Vector2){base_x, pole_top_y}, (Vector2){beam_end_x, pole_top_y}, 6.0f, RAYWHITE);
+    DrawLineEx((Vector2){beam_end_x, pole_top_y}, (Vector2){beam_end_x, rope_end_y}, 4.0f, RAYWHITE);
+
+    float head_r = 34.0f;
+    float head_cy = rope_end_y + head_r;
+    float body_top_y = head_cy + head_r;
+    float body_bot_y = body_top_y + 105.0f;
+    float arm_y = body_top_y + 30.0f;
+
+    if (strikes >= 1)
+        DrawRing(
+            (Vector2){(int)beam_end_x, (int)head_cy},
+            head_r - 5, head_r, 0, 360, 10000, RAYWHITE);
+    if (strikes >= 2)
+        DrawLineEx((Vector2){beam_end_x, body_top_y}, (Vector2){beam_end_x, body_bot_y}, 5.0f, RAYWHITE);
+    if (strikes >= 3)
+        DrawLineEx((Vector2){beam_end_x, arm_y}, (Vector2){beam_end_x - 55.0f, arm_y + 45.0f}, 5.0f, RAYWHITE);
+    if (strikes >= 4)
+        DrawLineEx((Vector2){beam_end_x, arm_y}, (Vector2){beam_end_x + 55.0f, arm_y + 45.0f}, 5.0f, RAYWHITE);
+    if (strikes >= 5)
+        DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x - 50.0f, body_bot_y + 65.0f}, 5.0f, RAYWHITE);
+    if (strikes >= 6)
+        DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x + 50.0f, body_bot_y + 65.0f}, 5.0f, RAYWHITE);
 }
 
 void retro_text_box(Rectangle box)

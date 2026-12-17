@@ -39,6 +39,8 @@ void save_theme(const char usr[], int theme)
     char user[20];
     int theme_, written = 0;
 
+    if (strcmp(usr, "GUEST") == 0)   return;
+
     read = fopen(CUSTOM, "r");
     if (read == NULL)
     {
