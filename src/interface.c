@@ -5,15 +5,24 @@
 #include "word.h"
 #include "player_stats.h"
 #include "auth.h"
+#include "theme.h"
 
-PAGE PAGE_WINDOW = HOME;
+PAGE PAGE_WINDOW = WELCOME_WINDOW;
 int hovered, inserted, lshow_pass, rshow_pass, show_cpass;
 int usr = -1;
+int TH = 0;
 
 Color button_color  = (Color){36,  50,  73,  255};
 Color insert_txt    = (Color){166, 184, 203, 255};
 Color hovered_color = (Color){230, 166, 50,  255};
-Color background    = (Color){16,  24,  42,  255};
+Color backgrounds[8] = {(Color){16,  24,  42,  255},
+                        (Color){27,  30,  38,  255},
+                        (Color){18,  38,  32,  255},
+                        (Color){36,  24,  43,  255},
+                        (Color){15,  39,  43,  255},
+                        (Color){31,  40,  52,  255},
+                        (Color){45,  22,  32,  255},
+                        (Color){28,  26,  56,  255}};
 Color text_box      = (Color){83,  100, 123, 255};
 Color top_left      = (Color){83,  100, 123, 255};
 Color bottom_right  = (Color){220, 227, 237, 255};
@@ -260,12 +269,12 @@ static void draw_hangman_box(Rectangle box, int strikes)
 
 void page_selector(void)
 {
-    ClearBackground(background);
+    ClearBackground(backgrounds[0]);
 
     switch (PAGE_WINDOW)
     {
-        case HOME:
-            home_page();
+        case WELCOME_WINDOW:
+            welcome_window_page();
             break;
         case LOGIN:
             login_page();
@@ -273,8 +282,8 @@ void page_selector(void)
         case REGISTRATION:
             registration_page();
             break;
-        case MAIN_MENU:
-            main_menu();
+        case HOME:
+            home_page();
             break;
         case GAME_INTERFACE:
             game_interface();
@@ -285,10 +294,13 @@ void page_selector(void)
         case DIFFICULTY_PAGE:
             difficulty_page();
             break;
+        case THEME:
+            theme_page();
+            break;
     }
 }
 
-void home_page(void)
+void welcome_window_page(void)
 {
     int x = (SCREEN_WIDTH  - 470) / 2;
     int y = (SCREEN_HEIGHT - 440) / 2;
@@ -316,7 +328,7 @@ void home_page(void)
     if (CheckCollisionPointRec(mouse_location, guest))
     {
         stats_begin_session("GUEST", 1);
-        PAGE_WINDOW = MAIN_MENU;
+        PAGE_WINDOW = HOME;
     }
 }
 
@@ -373,9 +385,10 @@ void login_page(void)
         AuthResult result = auth_login(username, copy_pass, &user);
         if (result == AUTH_OK)
         {
+            TH = load_theme(user.username);
             stats_begin_session(user.username, 0);
             clear_auth_inputs();
-            PAGE_WINDOW = MAIN_MENU;
+            PAGE_WINDOW = HOME;
             lshow_pass = 0;
         }
         else
@@ -388,7 +401,7 @@ void login_page(void)
     if (CheckCollisionPointRec(mouse_location, back))
     {
         clear_auth_inputs();
-        PAGE_WINDOW = HOME;
+        PAGE_WINDOW = WELCOME_WINDOW;
         lshow_pass = 0;
     }
 }
@@ -464,15 +477,16 @@ void registration_page(void)
     }
 }
 
-void main_menu(void)
+void home_page(void)
 {
-    ClearBackground(background);
+    ClearBackground(backgrounds[TH]);
 
     int x = (SCREEN_WIDTH  - 1300) / 2;
     int y = (SCREEN_HEIGHT - 250)  / 2;
 
     Rectangle play   = {x,  y,       250, 120};
     Rectangle stats  = {x,  y + 145, 250, 110};
+    Rectangle theme  = {x,  y + 290, 250, 110};
     Rectangle logout = {30, 800,     160, 60};
 
     Color logout_button = (Color){235, 239, 243, 255};
@@ -484,18 +498,21 @@ void main_menu(void)
 
     draw_button(play, "PLAY", 76, title);
     draw_button_ex(stats, stats_button, "STATS", 54, title, RAYWHITE);
+    draw_button_ex(theme, stats_button, "THEMES", 54, title, RAYWHITE);
     draw_button_ex(logout, logout_button, "LOGOUT", 36, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, play))
         PAGE_WINDOW = DIFFICULTY_PAGE;
     if (CheckCollisionPointRec(mouse_location, stats))
         PAGE_WINDOW = STATS_PAGE;
+    if (CheckCollisionPointRec(mouse_location, theme))
+        PAGE_WINDOW = THEME;
     if (CheckCollisionPointRec(mouse_location, logout))
     {
         clear_auth_inputs();
         active = 0;
         stats_begin_session("Guest", 1);
-        PAGE_WINDOW = HOME;
+        PAGE_WINDOW = WELCOME_WINDOW;
     }
 }
 
@@ -509,12 +526,83 @@ void stats_page(void)
 
     if (back_clicked)
     {
-        PAGE_WINDOW = MAIN_MENU;
+        PAGE_WINDOW = HOME;
     }
+}
+
+void theme_page(void)
+{
+    ClearBackground(backgrounds[TH]);
+
+    int x1 = 360;
+    int y = 230;
+    int x2 = 820;
+    int x3 = x1 + 85;
+    int x4 = x2 + 85;
+
+    DrawTextEx(title, "CHOOSE BACKGROUND", 
+        (Vector2){350,  80},
+        64, 1, WHITE);
+
+    Rectangle midnight_navy = {x1, y,       420, 70};
+    Rectangle charcoal      = {x1, y + 90,  420, 70};
+    Rectangle deep_forest   = {x1, y + 180, 420, 70};
+    Rectangle deep_plum     = {x1, y + 270, 420, 70};
+    Rectangle deep_teal     = {x2, y,       420, 70};
+    Rectangle slate_night   = {x2, y + 90,  420, 70};
+    Rectangle burgundy_night= {x2, y + 180, 420, 70};
+    Rectangle indigo_night  = {x2, y + 270, 420, 70};
+    Rectangle home_btn      = {x3 , y + 380, 250, 70};
+    Rectangle save_btn      = {x4, y + 380, 250, 70};
+
+    Color rtn_btn  = (Color){235, 239, 243, 255};
+    Color sv_btn = (Color){85,  185, 169, 255};
+
+    draw_button(midnight_navy, TH == 0? "Midnight Navy*": "Midnight Navy", 36, title);
+    draw_button(charcoal, TH == 1? "Charcoal*": "Charcoal", 36, title);
+    draw_button(deep_forest, TH == 2? "Deep Forest*": "Deep Forest", 36, title);
+    draw_button(deep_plum, TH == 3? "Deep Plum*": "Deep Plum", 36, title);
+    draw_button(deep_teal, TH == 4? "Deep Teal*": "Deep Teal", 36, title);
+    draw_button(slate_night, TH == 5? "Slate Night* ": "Slate Night", 36, title);
+    draw_button(burgundy_night, TH == 6? "Burgundy Night*": "Burgundy Night", 36, title);
+    draw_button(indigo_night, TH == 7? "Indigo Night*": "Indigo Night", 36, title);
+    draw_button_ex(home_btn, rtn_btn, "HOME", 36, title, BLACK);
+    draw_button_ex(save_btn, sv_btn, "SAVE", 36, title, RAYWHITE);
+
+    if (CheckCollisionPointRec(mouse_location, midnight_navy))
+        TH = 0;
+    if (CheckCollisionPointRec(mouse_location, charcoal))
+        TH = 1;
+    if (CheckCollisionPointRec(mouse_location, deep_forest))
+        TH = 2;
+    if (CheckCollisionPointRec(mouse_location, deep_plum))
+        TH = 3;
+    if (CheckCollisionPointRec(mouse_location, deep_teal))
+        TH = 4;
+    if (CheckCollisionPointRec(mouse_location, slate_night))
+        TH = 5;
+    if (CheckCollisionPointRec(mouse_location, burgundy_night))
+        TH = 6;
+    if (CheckCollisionPointRec(mouse_location, indigo_night))
+        TH = 7;
+
+    if (CheckCollisionPointRec(mouse_location, home_btn))
+    {
+        TH = load_theme(active_stats.player_name);
+        PAGE_WINDOW = HOME;
+    }
+    if (CheckCollisionPointRec(mouse_location, save_btn))
+    {
+        save_theme(active_stats.player_name, TH);
+        PAGE_WINDOW = HOME;
+    }
+
 }
 
 void difficulty_page(void)
 {
+    ClearBackground(backgrounds[TH]);
+
     const char *heading = "Choose Difficulty";
     Vector2 heading_size = MeasureTextEx(title, heading, 96, 3);
     DrawTextEx(title, heading,
@@ -558,12 +646,12 @@ void difficulty_page(void)
     Rectangle back = {30, 800, 160, 60};
     draw_button_ex(back, (Color){235, 239, 243, 255}, "BACK", 48, title, BLACK);
     if (CheckCollisionPointRec(mouse_location, back))
-        PAGE_WINDOW = MAIN_MENU;
+        PAGE_WINDOW = HOME;
 }
 
 void game_interface(void)
 {
-    ClearBackground(background);
+    ClearBackground(backgrounds[TH]);
 
     if (!active)
     {
@@ -698,7 +786,7 @@ void game_interface(void)
     if (CheckCollisionPointRec(mouse_location, back))
     {
         active = 0;
-        PAGE_WINDOW = MAIN_MENU;
+        PAGE_WINDOW = HOME;
     }
 }
 

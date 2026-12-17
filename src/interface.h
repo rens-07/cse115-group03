@@ -9,27 +9,27 @@
 
 typedef enum
 {
-    HOME,
+    WELCOME_WINDOW,
     LOGIN,
     REGISTRATION,
-    MAIN_MENU,
+    HOME,
     GAME_INTERFACE,
     STATS_PAGE,
-    DIFFICULTY_PAGE
+    DIFFICULTY_PAGE,
+    THEME
 
 }PAGE;
 
-extern Color background;
 extern PAGE PAGE_WINDOW;
 extern Font text;
 extern Font title;
 extern Vector2 mouse_location;
 
 void page_selector(void);
-void home_page(void);
+void welcome_window_page(void);
 void login_page(void);
 void registration_page(void);
-void main_menu(void);
+void home_page(void);
 void stats_page(void);
 void difficulty_page(void);
 void game_interface(void);
@@ -38,6 +38,7 @@ void draw_button(Rectangle, const char*, int, Font);
 void draw_button_ex(Rectangle, Color, const char*, int, Font, Color);
 void mask_password(Rectangle, int*);
 void retro_text_box(Rectangle);
+void theme_page(void);
 
 void game_menu_ui_01(void);
 
