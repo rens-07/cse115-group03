@@ -7,7 +7,8 @@
 #include "auth.h"
 
 PAGE PAGE_WINDOW = HOME;
-int hovered;
+int hovered, inserted, lshow_pass, rshow_pass, show_cpass;
+int usr = -1;
 
 Color button_color  = (Color){36,  50,  73,  255};
 Color insert_txt    = (Color){166, 184, 203, 255};
@@ -74,27 +75,35 @@ static void read_text_input(char *buf, int max_len)
     }
 }
 
-static void draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int mask_stars)
+static void draw_input_box(Rectangle box, const char *value, const char *placeholder, int is_active, int* show_letters)
 {
     char shown[64] = "";
+
     if (value[0] == '\0')
     {
         snprintf(shown, sizeof(shown), "%s", placeholder);
+        if (*show_letters != -1)    inserted = 0;
     }
-    else if (mask_stars)
+    else if (!*show_letters)
     {
         int len = (int)strlen(value);
         if (len >= (int)sizeof(shown)) len = (int)sizeof(shown) - 1;
-        for (int i = 0; i < len; i++) shown[i] = '*';
+        for (int i = 0; i < len; i++) 
+        {
+            shown[i] = '*';
+        }
         shown[len] = '\0';
+        if (*show_letters != -1)   inserted = 1;
     }
     else
     {
         snprintf(shown, sizeof(shown), "%s", value);
+        if (*show_letters != -1)   inserted = 1;
     }
 
-    Color box_col = is_active ? (Color){105, 128, 158, 255} : text_box;
-    DrawRectangleRounded(box, 0.27f, 73, box_col);
+    mask_password(box, show_letters);
+    inserted = 0;
+
     if (is_active)
     {
         DrawRectangleRoundedLines(box, 0.27f, 73, hovered_color);
@@ -234,7 +243,9 @@ static void draw_hangman_box(Rectangle box, int strikes)
     float arm_y = body_top_y + 30.0f;
 
     if (strikes >= 1)
-        DrawCircleLines((int)beam_end_x, (int)head_cy, head_r, RAYWHITE);
+        DrawRing(
+            (Vector2){(int)beam_end_x, (int)head_cy},
+            head_r - 5, head_r, 0, 360, 10000, RAYWHITE);
     if (strikes >= 2)
         DrawLineEx((Vector2){beam_end_x, body_top_y}, (Vector2){beam_end_x, body_bot_y}, 5.0f, RAYWHITE);
     if (strikes >= 3)
@@ -337,8 +348,11 @@ void login_page(void)
 
     DrawTextEx(title, "Login", (Vector2){310, 110}, 108, 3, RAYWHITE);
 
-    draw_input_box(user_name, username, "ENTER USER NAME", active_field == 1, 0);
-    draw_input_box(password_box,  password,  "ENTER PASSWORD",  active_field == 2, 1);
+    draw_text_box(user_name);
+    draw_text_box(password_box);
+
+    draw_input_box(user_name, username, "ENTER USER NAME", active_field == 1, &usr);
+    draw_input_box(password_box,  password,  "ENTER PASSWORD",  active_field == 2, &lshow_pass);
 
     if (auth_msg[0] != '\0')
     {
@@ -362,6 +376,7 @@ void login_page(void)
             stats_begin_session(user.username, 0);
             clear_auth_inputs();
             PAGE_WINDOW = MAIN_MENU;
+            lshow_pass = 0;
         }
         else
         {
@@ -374,6 +389,7 @@ void login_page(void)
     {
         clear_auth_inputs();
         PAGE_WINDOW = HOME;
+        lshow_pass = 0;
     }
 }
 
@@ -408,9 +424,13 @@ void registration_page(void)
 
     DrawTextEx(title, "Registration", (Vector2){110, 110}, 108, 3, RAYWHITE);
 
-    draw_input_box(user_name,        username,   "ENTER USER NAME",  active_field == 1, 0);
-    draw_input_box(password_box,         password,   "ENTER PASSWORD",   active_field == 2, 1);
-    draw_input_box(confirm_password_box, confirm_pw, "CONFIRM PASSWORD", active_field == 3, 1);
+    draw_text_box(user_name);
+    draw_text_box(password_box);
+    draw_text_box(confirm_password_box);
+
+    draw_input_box(user_name,            username,   "ENTER USER NAME",  active_field == 1, &usr);
+    draw_input_box(password_box,         password,   "ENTER PASSWORD",   active_field == 2, &rshow_pass);
+    draw_input_box(confirm_password_box, confirm_pw, "CONFIRM PASSWORD", active_field == 3, &show_cpass);
 
     if (auth_msg[0] != '\0')
     {
@@ -429,6 +449,7 @@ void registration_page(void)
             stats_begin_session(user.username, 0);
             clear_auth_inputs();
             PAGE_WINDOW = HOME;
+            rshow_pass = show_cpass = 0;
         }
         else
         {
@@ -439,6 +460,7 @@ void registration_page(void)
     {
         clear_auth_inputs();
         PAGE_WINDOW = HOME;
+        rshow_pass = show_cpass = 0;
     }
 }
 
@@ -670,20 +692,46 @@ void game_interface(void)
     }
 }
 
-void draw_text_box(Rectangle box, const char* label)
+void mask_password(Rectangle box, int* show_password)
 {
-    float font_size;
+    char view[5];
+    Vector2 text;
+    int height = 24;
 
-    font_size = 27.0f;
+    if (!*show_password)
+    {
+        strcpy(view, "SHOW");
+        text = MeasureTextEx(title, "SHOW", height, 1);
+    } else
+    {
+        strcpy(view, "HIDE");
+        text = MeasureTextEx(title, "HIDE", height, 1);
+    }
 
+    Rectangle view_box = {
+        box.x + box.width - text.x - 17,
+        box.y + (box.height - text.y) / 2, 
+        text.x, 
+        text.y 
+    };
+
+    if (inserted && CheckCollisionPointRec(mouse_location, view_box))
+    {
+        if (*show_password)
+            *show_password = 0;
+        else 
+            *show_password = 1;    
+    }
+
+     if (inserted)
+        DrawTextEx(title, view, (Vector2){view_box.x, view_box.y}, height, 1, insert_txt);
+}
+
+void draw_text_box(Rectangle box)
+{
     DrawRectangleRounded(
         box, 0.27f, 73, text_box
     );
-    DrawTextEx(text, label,
-        (Vector2){
-            box.x + 17,
-            box.y + (box.height - font_size) / 2},
-        font_size, 1, insert_txt);
 }
 
 void draw_button(Rectangle button, const char* label, int font_size, Font font)
