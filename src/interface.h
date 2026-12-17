@@ -39,6 +39,12 @@ void draw_button_ex(Rectangle, Color, const char*, int, Font, Color);
 void mask_password(Rectangle, int*);
 void retro_text_box(Rectangle);
 void theme_page(void);
+static void clear_auth_inputs(void);
+static void read_text_input(char*, int);
+static void draw_input_box(Rectangle, const char*, const char*, int, int*);
+static void reset_game(void);
+static void process_letter(char);
+static void draw_hangman_box(Rectangle, int);
 
 void game_menu_ui_01(void);
 

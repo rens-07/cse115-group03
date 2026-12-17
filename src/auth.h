@@ -38,5 +38,7 @@ void show_login_banner(void);
 int handle_login_interface(User *logged_in_user);
 void save_user_stats(const User *user);
 void encrypt_password(char pass[]);
+static int is_valid_username(const char* username);
+static int user_exists(const char* username, User* found_user);
 
 #endif

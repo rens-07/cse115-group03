@@ -1,2 +1,2 @@
 rens07 4
-GUEST 6
+GUEST 1
