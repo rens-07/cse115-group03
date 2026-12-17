@@ -1,11 +1,13 @@
 # Hangman: A GUI-Based Game with User Authentication and Theme Customization
 
+
 ## Overview
 
-**Hangman** is a desktop game built with **C** and **raylib** where players can *register*, *login* or *play* as *guests*, *guess* hidden words, choose a *difficulty*, *customize* backgrounds, and view their *statistics*.
+**Hangman** is a desktop game built with **C** and **raylib** where players can *register*, *log in* or *play* as *guests*, *guess* hidden words, choose a *difficulty*, *customize* backgrounds, and view their *statistics*.
 
 
 ## Features
+
 | Feature | Description |
 | --- | --- |
 | **Registration** | Create an account with a username and password |
@@ -15,19 +17,20 @@
 | **Guess Validation** | Repeated guesses do not cost a strike, and non-letter input is ignored |
 | **Progressive Drawing** | A new part of the hangman is drawn after each incorrect guess |
 | **Theme Customization** | Choose and save one of eight background themes to your account for future sessions |
-| **Player Statistics**  | View saved matches played, wins, losses, win rate, and streaks |
+| **Player Statistics**  | View matches played, wins, losses, win rate, and streaks |
 | **Difficulty** | Difficulty is based on distinct letters: Easy ≤ 5, Medium 6–7, Hard ≥ 8 |
 | **Cross-Platform Support** | The game has been tested on Windows and macOS; Linux compatibility has not been tested |
+
 
 ## Repository Structure
 
 ```bash
 /cse115-group03
 ├── /.vscode                    # VS Code settings
-│   ├── c_cpp_properties.json   # C/C++ Intellisense
+│   ├── c_cpp_properties.json   # C/C++ IntelliSense
 │   ├── launch.json             # Debug launch settings
 │   ├── settings.json           # Editor preferences
-│   └── tasks.json              # Buid task definitions
+│   └── tasks.json              # Build task definitions
 ├── /Assets                     # Fonts used by the program
 │   ├── AtkinsonHyperlegibleNext-Regular.ttf    
 │   └── AtkinsonHyperlegibleNext-SemiBold.ttf
@@ -36,7 +39,7 @@
 │   ├── settings.txt            # Saved theme choices
 │   └── users.txt               # Account records
 ├── /obj                        # Compiled object files
-├── /src                        # Progran source files
+├── /src                        # Program source files
 │   ├── auth.c                  # Registration and login logic
 │   ├── auth.h                  # Registration and login declarations
 │   ├── game_menu.c             # Home screen graphics
@@ -51,9 +54,22 @@
 │   ├── theme.h                 # Theme function declarations
 │   ├── word.c                  # Word list and selection
 │   └── word.h                  # Word types and declarations
+├── Hangman.exe                 # Prebuilt Windows executable
 ├── Makefile                    # Build configuration
 └── README.md                   # Project documentation
 ```
+
+
+## Run on Windows without compiling
+
+The repository includes a prebuilt Windows executable. Clone or download the repository,<br>
+keep `Hangman.exe`, `Assets/`, and `data/` together, then run `Hangman.exe` from the project folder.
+
+
+## Download the Windows release
+
+[Download the Windows release](https://github.com/rens-07/cse115-group03/releases/tag/v1.0.0), extract the ZIP, and run `Hangman.exe`.
+
 
 ## Installation
 
@@ -61,6 +77,7 @@
 ```bash
 git clone https://github.com/rens-07/cse115-group03.git
 ```
+
 
 ## Prerequisites
 
@@ -71,12 +88,15 @@ git clone https://github.com/rens-07/cse115-group03.git
 - GDB debugger
 - C/C++ extension for VS Code 
 
+
 ## Quick Start
 
 - Open the project in VS Code.
 - Press `F5` to run the program.
 
+
 ## Group Members
+
 | Name | Student ID |
 | --- | --- |
 | Md. Shahadat Hossain | 2632475042 |
