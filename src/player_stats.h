@@ -4,7 +4,7 @@
 #include <raylib.h>
 
 #define STAT_NAME_LIMIT 48
-#define STAT_DATA_PATH "player_records.bin"
+#define STAT_DATA_PATH "data/player_records.bin"
 
 typedef struct
 {

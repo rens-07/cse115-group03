@@ -255,7 +255,7 @@ static void draw_hangman_box(Rectangle box, int strikes)
     if (strikes >= 5)
         DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x - 50.0f, body_bot_y + 65.0f}, 5.0f, RAYWHITE);
     if (strikes >= 6)
-        DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x + 50.0f, body_bot_y + 65.0f}, 5.0f, RED);
+        DrawLineEx((Vector2){beam_end_x, body_bot_y}, (Vector2){beam_end_x + 50.0f, body_bot_y + 65.0f}, 5.0f, RAYWHITE);
 }
 
 void page_selector(void)
@@ -535,7 +535,9 @@ void difficulty_page(void)
         (Color){200, 80,  80,  255}     /* hard: red   */
     };
     const char *labels[3]   = {"EASY", "MEDIUM", "HARD"};
-    const char *captions[3] = {"Up to 5 letters", "6 - 7 letters", "8 or more letters"};
+    const char *captions[3] = {"Up to 5 distinct letters", 
+                                "6 - 7 distinct letters", 
+                                "8 or more distinct letters"};
     DIFFICULTY levels[3]    = {DIFF_EASY, DIFF_MEDIUM, DIFF_HARD};
 
     for (int i = 0; i < 3; i++)
@@ -583,9 +585,11 @@ void game_interface(void)
 
     Rectangle drawing_hangman   = {x,       y,       540, 540};
     Rectangle text_box_rect     = {x + 700, y + 180, 700, 160};
-    Rectangle play_again_btn    = {x + 700, y + 450, 260, 65};
+    Rectangle change_diff_btn   = {x + 700, y + 450, 260, 65};
+    Rectangle play_again_btn    = {x + 700, y + 530, 260, 65};
     Rectangle hint_btn          = {x + 1140, y + 450, 260, 65};
     Rectangle back              = {30,      800,     160, 60};
+
 
     Color back_button   = (Color){235, 239, 243, 255};
     Color replay_color  = (Color){85,  185, 169, 255};
@@ -646,6 +650,8 @@ void game_interface(void)
         if (hint_available)
         {
             draw_button_ex(hint_btn, (Color){230, 166, 50, 255}, "HINT (-1)", 36, title, BLACK);
+            if (CheckCollisionPointRec(GetMousePosition(), hint_btn))
+                draw_button(hint_btn, "HINT (-1)",36, title);
         }
         else
         {
@@ -676,10 +682,14 @@ void game_interface(void)
 
     if (status != 0)
     {
+        draw_button_ex(change_diff_btn, replay_color, "DIFFICULTY", 36, title, RAYWHITE);
         draw_button_ex(play_again_btn, replay_color, "PLAY AGAIN", 36, title, RAYWHITE);
         if (CheckCollisionPointRec(mouse_location, play_again_btn))
         {
             reset_game();
+        } else if (CheckCollisionPointRec(mouse_location, change_diff_btn))
+        {
+            PAGE_WINDOW = DIFFICULTY_PAGE;
         }
     }
 
