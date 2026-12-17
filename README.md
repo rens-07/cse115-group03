@@ -2,41 +2,57 @@
 
 ## Overview
 
-This is a word guessing game developed in **C** using **raylib** library, which challenges it's player to uncover hidden words through a graphical interface. The hangman is *drawn* progressively with each incorrect guess, and the game features **user authentication** and a **customizable graphical interface**.
+**Hangman** is a desktop game built with **C** and **raylib** where players can *register*, *login* or *play* as *guests*, *guess* hidden words, choose a *difficulty*, *customize* backgrounds, and view their *statistics*.
+
 
 ## Features
 | Feature | Description |
 | --- | --- |
-| **Registration** | Allow new players to create an account |
-| **User Verification** | Verify player credentials and grant access to their existing account |
-| **Guest Mode** | Allow players to play without creating an account |
-| **Hangman Gameplay** | Guess hidden words through an interactive graphical interface |
-| **Guess Validation** | Prevent repeated guesses from incurring additional strikes and handle invalid input |
-| **Progressive Drawing** | The hangman is drawn progressively with each incorrect guess |
-| **Theme Customization** | Customize the graphical interface with different colors and themes |
-| **Player Statistics**  | Keep track of players' wins, losses, total matches played, and win rate across sessions |
-| **Cross-Platform Support** | Intended to support Windows, Linux, and macOS |
+| **Registration** | Create an account with a username and password |
+| **Login** | Sign in with an existing username and password |
+| **Guest Mode** | Play the game without registering or logging in |
+| **Hangman Gameplay** | Guess letters to reveal the hidden word before running out of attempts |
+| **Guess Validation** | Repeated guesses do not cost a strike, and non-letter input is ignored |
+| **Progressive Drawing** | A new part of the hangman is drawn after each incorrect guess |
+| **Theme Customization** | Choose and save one of eight background themes to your account for future sessions |
+| **Player Statistics**  | View saved matches played, wins, losses, win rate, and streaks |
+| **Difficulty** | Difficulty is based on distinct letters: Easy ≤ 5, Medium 6–7, Hard ≥ 8 |
+| **Cross-Platform Support** | The game has been tested on Windows and macOS; Linux compatibility has not been tested |
 
 ## Repository Structure
 
 ```bash
 /cse115-group03
-├── /.vscode
-│   ├── c_cpp_properties.json   # intellisense configuration
-│   ├── launch.json             # debugger launch configuration
-│   ├── settings.json           # VS code workspace settings
-│   └── tasks.json              # build task
-├── /src
-│   ├── draw_hangman.c          # drawing hangman progressively 
-│   ├── game.c                  # core game mechanics
-│   ├── game.h                  # function prototypes for game.c
-│   ├── interface.c             # implementation of graphical interface
-│   ├── interface.h             # function prototypes for interface.c 
-│   ├── word.c                  # necessary words and selector to run the game
-│   ├── word.h                  # function prototype for word.c
-│   └── main.c                  # starts executing code
-├── Makefile                    # cross-platform build configuration
-└── README.md
+├── /.vscode                    # VS Code settings
+│   ├── c_cpp_properties.json   # C/C++ Intellisense
+│   ├── launch.json             # Debug launch settings
+│   ├── settings.json           # Editor preferences
+│   └── tasks.json              # Buid task definitions
+├── /Assets                     # Fonts used by the program
+│   ├── AtkinsonHyperlegibleNext-Regular.ttf    
+│   └── AtkinsonHyperlegibleNext-SemiBold.ttf
+├── /data                       # Local game data
+│   ├── player_records.bin      # Player statistics
+│   ├── settings.txt            # Saved theme choices
+│   └── users.txt               # Account records
+├── /obj                        # Compiled object files
+├── /src                        # Progran source files
+│   ├── auth.c                  # Registration and login logic
+│   ├── auth.h                  # Registration and login declarations
+│   ├── game_menu.c             # Home screen graphics
+│   ├── game.c                  # Letter case conversion helper
+│   ├── game.h                  # Game function declarations
+│   ├── interface.c             # GUI and gameplay logic
+│   ├── interface.h             # GUI declarations
+│   ├── main.c                  # Application entry point
+│   ├── player_stats.c          # Statistics tracking and display
+│   ├── player_stats.h          # Statistics types and declarations
+│   ├── theme.c                 # Theme loading and saving
+│   ├── theme.h                 # Theme function declarations
+│   ├── word.c                  # Word list and selection
+│   └── word.h                  # Word types and declarations
+├── Makefile                    # Build configuration
+└── README.md                   # Project documentation
 ```
 
 ## Installation
