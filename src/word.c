@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <ctype.h>
 #include "word.h"
 #include "game.h"
 
@@ -515,15 +516,19 @@ void word_selector(void)
 }
 
 
-/* Counts only the letters, so "Xylem-like" counts as 9, not 10. */
+/* Counts distinct letters. */
 static int letter_count(const char *word)
 {
-    int count = 0;
-    for (int i = 0; word[i] != '\0'; i++)
+    int i, count = 0;
+    int freq[26] = {0};
+    for (i = 0; word[i] != '\0'; i++)
     {
         if ((word[i] >= 'A' && word[i] <= 'Z') || (word[i] >= 'a' && word[i] <= 'z'))
-            count++;
+            ++freq[tolower(word[i]) - 'a'];
     }
+
+    for (i = 0; i < 26; ++i)    
+        if (freq[i] != 0)       ++count;
     return count;
 }
 
