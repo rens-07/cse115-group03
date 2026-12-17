@@ -302,18 +302,19 @@ void page_selector(void)
 
 void welcome_window_page(void)
 {
-    int x = (SCREEN_WIDTH  - 470) / 2;
-    int y = (SCREEN_HEIGHT - 440) / 2;
+    int y = 520;
+    int width = 300;
+    int height = 55;
+    Vector2 text = MeasureTextEx(title, "Welcome to Hangman", 72, 3);
 
-    Rectangle login        = {x, y,       470, 120};
-    Rectangle registration = {x, y + 150, 470, 120};
-    Rectangle guest        = {x, y + 300, 470, 120};
+    Rectangle login        = {280,  y, width, height};
+    Rectangle registration = {650,  y, width, height};
+    Rectangle guest        = {1020,  y,  width, height};
 
-    Color guest_btn_col = (Color){85, 185, 169, 255};
-
-    draw_button(login, "LOGIN", 85, title);
-    draw_button(registration, "REGISTRATION", 56, title);
-    draw_button_ex(guest, guest_btn_col, "GUEST MODE", 64, title, RAYWHITE);
+    DrawTextEx(title, "Welcome to Hangman", (Vector2){(SCREEN_WIDTH - text.x) / 2, 270}, 72, 3, RAYWHITE);
+    draw_button(login, "LOGIN", 24, title);
+    draw_button(registration, "REGISTRATION", 24, title);
+    draw_button(guest, "GUEST MODE", 20, title);
 
     if (CheckCollisionPointRec(mouse_location, login))
     {
@@ -340,9 +341,9 @@ void login_page(void)
     Rectangle user_name     = {x,       y,       700, 70};
     Rectangle password_box  = {x,       y + 90,  700, 70};
     Rectangle enter         = {x + 500, y + 180, 200, 70};
-    Rectangle back          = {x,       y + 180, 200, 70};
+    Rectangle cancel        = {x,       y + 180, 200, 70};
 
-    Color back_button  = (Color){235, 239, 243, 255};
+    Color cancel_button  = (Color){235, 239, 243, 255};
     Color enter_button = (Color){85,  185, 169, 255};
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
@@ -350,15 +351,15 @@ void login_page(void)
         Vector2 m = GetMousePosition();
         if (CheckCollisionPointRec(m, user_name)) active_field = 1;
         else if (CheckCollisionPointRec(m, password_box)) active_field = 2;
-        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) active_field = 0;
+        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, cancel)) active_field = 0;
     }
 
     if (IsKeyPressed(KEY_TAB)) active_field = (active_field % 2) + 1;
 
     if (active_field == 1) read_text_input(username, (int)sizeof(username));
     if (active_field == 2) read_text_input(password, (int)sizeof(password));
-
-    DrawTextEx(title, "Login", (Vector2){310, 110}, 108, 3, RAYWHITE);
+    
+    DrawTextEx(title, "Login", (Vector2){x, 250}, 72, 3, RAYWHITE);
 
     draw_text_box(user_name);
     draw_text_box(password_box);
@@ -372,7 +373,7 @@ void login_page(void)
     }
 
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
-    draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
+    draw_button_ex(cancel, cancel_button, "CANCEL", 48, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
@@ -398,7 +399,7 @@ void login_page(void)
                 password[0] = '\0';
         }
     }
-    if (CheckCollisionPointRec(mouse_location, back))
+    if (CheckCollisionPointRec(mouse_location, cancel))
     {
         clear_auth_inputs();
         PAGE_WINDOW = WELCOME_WINDOW;
@@ -415,9 +416,9 @@ void registration_page(void)
     Rectangle password_box          = {x,       y + 90,  700, 70};
     Rectangle confirm_password_box  = {x,       y + 180, 700, 70};
     Rectangle enter                 = {x + 500, y + 270, 200, 70};
-    Rectangle back                  = {x,       y + 270, 200, 70};
+    Rectangle cancel                  = {x,       y + 270, 200, 70};
 
-    Color back_button  = (Color){235, 239, 243, 255};
+    Color cancel_button  = (Color){235, 239, 243, 255};
     Color enter_button = (Color){85,  185, 169, 255};
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
@@ -426,7 +427,7 @@ void registration_page(void)
         if (CheckCollisionPointRec(m, user_name)) active_field = 1;
         else if (CheckCollisionPointRec(m, password_box)) active_field = 2;
         else if (CheckCollisionPointRec(m, confirm_password_box)) active_field = 3;
-        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, back)) active_field = 0;
+        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, cancel)) active_field = 0;
     }
 
     if (IsKeyPressed(KEY_TAB)) active_field = (active_field % 3) + 1;
@@ -435,7 +436,7 @@ void registration_page(void)
     if (active_field == 2) read_text_input(password,   (int)sizeof(password));
     if (active_field == 3) read_text_input(confirm_pw, (int)sizeof(confirm_pw));
 
-    DrawTextEx(title, "Registration", (Vector2){110, 110}, 108, 3, RAYWHITE);
+    DrawTextEx(title, "Registration", (Vector2){x, 250}, 72, 3, RAYWHITE);
 
     draw_text_box(user_name);
     draw_text_box(password_box);
@@ -451,7 +452,7 @@ void registration_page(void)
     }
 
     draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
-    draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
+    draw_button_ex(cancel, cancel_button, "CANCEL", 48, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
@@ -469,7 +470,7 @@ void registration_page(void)
             snprintf(auth_msg, sizeof(auth_msg), "%s", auth_result_message(result));
         }
     }
-    if (CheckCollisionPointRec(mouse_location, back))
+    if (CheckCollisionPointRec(mouse_location, cancel))
     {
         clear_auth_inputs();
         PAGE_WINDOW = HOME;
@@ -481,24 +482,23 @@ void home_page(void)
 {
     ClearBackground(backgrounds[TH]);
 
-    int x = (SCREEN_WIDTH  - 1300) / 2;
-    int y = (SCREEN_HEIGHT - 250)  / 2;
+    int x = 150;
+    int y = 300;
 
-    Rectangle play   = {x,  y,       250, 120};
-    Rectangle stats  = {x,  y + 145, 250, 110};
-    Rectangle theme  = {x,  y + 290, 250, 110};
+    Rectangle play   = {x,  y,       300, 100};
+    Rectangle stats  = {x,  y + 125, 300, 100};
+    Rectangle theme  = {x,  y + 250, 300, 100};
     Rectangle logout = {30, 800,     160, 60};
 
     Color logout_button = (Color){235, 239, 243, 255};
-    Color stats_button  = (Color){85,  185, 169, 255};
 
-    DrawTextEx(title, "HANGMAN", (Vector2){100, 77}, 160, 17, RAYWHITE);
+    DrawTextEx(title_2, "HANGMAN", (Vector2){100, 77}, 160, 17, RAYWHITE);
 
     game_menu_ui_01();
 
-    draw_button(play, "PLAY", 76, title);
-    draw_button_ex(stats, stats_button, "STATS", 54, title, RAYWHITE);
-    draw_button_ex(theme, stats_button, "THEMES", 54, title, RAYWHITE);
+    draw_button(play, "PLAY", 48, title);
+    draw_button(stats, "STATS", 48, title);
+    draw_button(theme, "THEMES", 48, title);
     draw_button_ex(logout, logout_button, "LOGOUT", 36, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, play))
@@ -540,7 +540,7 @@ void theme_page(void)
     int x3 = x1 + 85;
     int x4 = x2 + 85;
 
-    DrawTextEx(title, "CHOOSE BACKGROUND", 
+    DrawTextEx(title, "Choose Background", 
         (Vector2){350,  80},
         64, 1, WHITE);
 
@@ -643,9 +643,9 @@ void difficulty_page(void)
         }
     }
 
-    Rectangle back = {30, 800, 160, 60};
-    draw_button_ex(back, (Color){235, 239, 243, 255}, "BACK", 48, title, BLACK);
-    if (CheckCollisionPointRec(mouse_location, back))
+    Rectangle home_btn = {30, 800, 160, 60};
+    draw_button_ex(home_btn, (Color){235, 239, 243, 255}, "HOME", 48, title, BLACK);
+    if (CheckCollisionPointRec(mouse_location, home_btn))
         PAGE_WINDOW = HOME;
 }
 
@@ -676,10 +676,10 @@ void game_interface(void)
     Rectangle change_diff_btn   = {x + 700, y + 450, 260, 65};
     Rectangle play_again_btn    = {x + 700, y + 530, 260, 65};
     Rectangle hint_btn          = {x + 1140, y + 450, 260, 65};
-    Rectangle back              = {30,      800,     160, 60};
+    Rectangle home_btn          = {30,      800,     160, 60};
 
 
-    Color back_button   = (Color){235, 239, 243, 255};
+    Color home_button   = (Color){235, 239, 243, 255};
     Color replay_color  = (Color){85,  185, 169, 255};
 
     DrawRectangleRoundedLines(drawing_hangman, 0.3f, 73, WHITE);
@@ -781,9 +781,9 @@ void game_interface(void)
         }
     }
 
-    draw_button_ex(back, back_button, "BACK", 48, title, BLACK);
+    draw_button_ex(home_btn, home_button, "HOME", 48, title, BLACK);
 
-    if (CheckCollisionPointRec(mouse_location, back))
+    if (CheckCollisionPointRec(mouse_location, home_btn))
     {
         active = 0;
         PAGE_WINDOW = HOME;

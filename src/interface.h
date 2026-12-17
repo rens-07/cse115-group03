@@ -22,7 +22,7 @@ typedef enum
 
 extern PAGE PAGE_WINDOW;
 extern Font text;
-extern Font title;
+extern Font title, title_2;
 extern Vector2 mouse_location;
 
 void page_selector(void);

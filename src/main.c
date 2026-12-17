@@ -11,7 +11,7 @@
 extern WORDS selected_entry;
 extern PAGE PAGE_WINDOW;
 Font text;
-Font title;
+Font title, title_2;
 Vector2 mouse_location;
 
 int main(void)
@@ -22,20 +22,30 @@ int main(void)
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "HANGMAN");
     SetTargetFPS(60);
 
-    title = LoadFontEx("Assets/AtkinsonHyperlegibleNext-SemiBold.ttf", 160, NULL, 0);
+    title = LoadFontEx("Assets/AtkinsonHyperlegibleNext-SemiBold.ttf", 72, NULL, 0);
     if (!IsFontValid(title))    
     {
         printf("Loading Font - title: Failed\n");
         CloseWindow();
         return 1;
     }
+    title_2 = LoadFontEx("Assets/AtkinsonHyperlegibleNext-SemiBold.ttf", 160, NULL, 0);
+    
     
     text = LoadFontEx("Assets/AtkinsonHyperlegibleNext-Regular.ttf", 48, NULL, 0);
+    if (!IsFontValid(title_2))
+    {
+        printf("Loading Font - title_02: Failed\n");
+        UnloadFont(title);
+        CloseWindow();
+        return 1;
+    }
 
     if (!IsFontValid(text))
     {
         printf("Loading Font - text: Failed\n");
         UnloadFont(title);
+        UnloadFont(title_2);
         CloseWindow();
         return 1;
     }
@@ -55,6 +65,7 @@ int main(void)
     }
 
     UnloadFont(title);
+    UnloadFont(title_2);
     UnloadFont(text);
     CloseWindow();
 
