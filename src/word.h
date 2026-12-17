@@ -22,6 +22,7 @@ extern WORDS selected_entry;
 void word_selector(void);
 void word_selector_by_difficulty(DIFFICULTY level);
 const char *difficulty_name(DIFFICULTY level);
-
+static int letter_count(const char*);
+static int matches_difficulty(const char*, DIFFICULTY);
 
 #endif
