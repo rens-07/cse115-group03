@@ -176,12 +176,13 @@ void render_stats_view(Vector2 click_pos, int screen_w, int screen_h, Color card
             32, 1, WHITE);
     }
 
-    Rectangle back_btn = {(float)start_x, (float)(row2_y + card_h + 35), 180.0f, 55.0f};
-    draw_button(back_btn, "RETURN", 36, title);
+    Rectangle home_btn = {30, 800, 160, 60};
+    Color home_btn_clr = (Color){235, 239, 243, 255};
+    draw_button_ex(home_btn, home_btn_clr, "HOME", 36, title, BLACK);
 
     if (back_clicked != NULL)
     {
-        *back_clicked = CheckCollisionPointRec(click_pos, back_btn) ? 1 : 0;
+        *back_clicked = CheckCollisionPointRec(click_pos, home_btn) ? 1 : 0;
     }
 
     if (stat_saved == 0)
