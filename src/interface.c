@@ -130,8 +130,8 @@ void login_page(void)
 
     Rectangle user_name     = {x,       y,       700, 70};
     Rectangle password_box  = {x,       y + 90,  700, 70};
-    Rectangle enter         = {x + 500, y + 180, 200, 70};
-    Rectangle cancel        = {x,       y + 180, 200, 70};
+    Rectangle enter         = {x + 500, y + 180, 200, 48};
+    Rectangle cancel        = {x,       y + 180, 200, 48};
 
     Color cancel_button  = (Color){235, 239, 243, 255};
     Color enter_button = (Color){85,  185, 169, 255};
@@ -162,8 +162,8 @@ void login_page(void)
         DrawTextEx(text, auth_msg, (Vector2){(float)x, (float)(y + 270)}, 26, 1, RED);
     }
 
-    draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
-    draw_button_ex(cancel, cancel_button, "CANCEL", 48, title, BLACK);
+    draw_button_ex(enter, enter_button, "ENTER", 33, title, RAYWHITE);
+    draw_button_ex(cancel, cancel_button, "CANCEL", 33, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
     {
@@ -205,11 +205,11 @@ void registration_page(void)
     Rectangle user_name             = {x,       y,       700, 70};
     Rectangle password_box          = {x,       y + 90,  700, 70};
     Rectangle confirm_password_box  = {x,       y + 180, 700, 70};
-    Rectangle enter                 = {x + 500, y + 270, 200, 70};
-    Rectangle cancel                  = {x,       y + 270, 200, 70};
+    Rectangle create                = {x + 450, y + 270, 250, 48};
+    Rectangle cancel                = {x,       y + 270, 200, 48};
 
     Color cancel_button  = (Color){235, 239, 243, 255};
-    Color enter_button = (Color){85,  185, 169, 255};
+    Color create_button = (Color){85,  185, 169, 255};
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
@@ -217,7 +217,7 @@ void registration_page(void)
         if (CheckCollisionPointRec(m, user_name)) active_field = 1;
         else if (CheckCollisionPointRec(m, password_box)) active_field = 2;
         else if (CheckCollisionPointRec(m, confirm_password_box)) active_field = 3;
-        else if (!CheckCollisionPointRec(m, enter) && !CheckCollisionPointRec(m, cancel)) active_field = 0;
+        else if (!CheckCollisionPointRec(m, create) && !CheckCollisionPointRec(m, cancel)) active_field = 0;
     }
 
     if (IsKeyPressed(KEY_TAB)) active_field = (active_field % 3) + 1;
@@ -241,10 +241,10 @@ void registration_page(void)
         DrawTextEx(text, auth_msg, (Vector2){(float)x, (float)(y + 360)}, 26, 1, RED);
     }
 
-    draw_button_ex(enter, enter_button, "ENTER", 48, title, RAYWHITE);
-    draw_button_ex(cancel, cancel_button, "CANCEL", 48, title, BLACK);
+    draw_button_ex(create, create_button, "CREATE ACCOUNT", 26, title, RAYWHITE);
+    draw_button_ex(cancel, cancel_button, "CANCEL", 33, title, BLACK);
 
-    if (CheckCollisionPointRec(mouse_location, enter) || IsKeyPressed(KEY_ENTER))
+    if (CheckCollisionPointRec(mouse_location, create) || IsKeyPressed(KEY_ENTER))
     {
         User user;
         AuthResult result = auth_register(username, password, confirm_pw, &user);
@@ -252,7 +252,7 @@ void registration_page(void)
         {
             stats_begin_session(user.username, 0);
             clear_auth_inputs();
-            PAGE_WINDOW = HOME;
+            PAGE_WINDOW = WELCOME_WINDOW;
             rshow_pass = show_cpass = 0;
         }
         else
@@ -263,7 +263,7 @@ void registration_page(void)
     if (CheckCollisionPointRec(mouse_location, cancel))
     {
         clear_auth_inputs();
-        PAGE_WINDOW = HOME;
+        PAGE_WINDOW = WELCOME_WINDOW;
         rshow_pass = show_cpass = 0;
     }
 }
@@ -289,7 +289,7 @@ void home_page(void)
     draw_button(play, "PLAY", 48, title);
     draw_button(stats, "STATS", 48, title);
     draw_button(theme, "THEMES", 48, title);
-    draw_button_ex(logout, logout_button, "LOGOUT", 36, title, BLACK);
+    draw_button_ex(logout, logout_button, "LOGOUT", 32, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, play))
         PAGE_WINDOW = DIFFICULTY_PAGE;
@@ -302,6 +302,7 @@ void home_page(void)
         clear_auth_inputs();
         active = 0;
         stats_begin_session("Guest", 1);
+        TH = 0;
         PAGE_WINDOW = WELCOME_WINDOW;
     }
 }
@@ -436,7 +437,7 @@ void difficulty_page(void)
     }
 
     Rectangle home_btn = {30, 800, 160, 60};
-    draw_button_ex(home_btn, (Color){235, 239, 243, 255}, "HOME", 48, title, BLACK);
+    draw_button_ex(home_btn, (Color){235, 239, 243, 255}, "HOME", 36, title, BLACK);
     if (CheckCollisionPointRec(mouse_location, home_btn))
         PAGE_WINDOW = HOME;
 }
@@ -573,7 +574,7 @@ void game_interface(void)
         }
     }
 
-    draw_button_ex(home_btn, home_button, "HOME", 48, title, BLACK);
+    draw_button_ex(home_btn, home_button, "HOME", 36, title, BLACK);
 
     if (CheckCollisionPointRec(mouse_location, home_btn))
     {
