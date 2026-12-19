@@ -1,4 +1,4 @@
-# Hangman: A GUI-Based Game with User Authentication and Theme Customization
+# Hangman: A GUI-Based Word-Guessing Game with User Authentication, Difficulty Levels and Theme Persistence
 
 
 ## Overview
@@ -39,6 +39,10 @@
 │   ├── settings.txt            # Saved theme choices
 │   └── users.txt               # Account records
 ├── /obj                        # Compiled object files
+├── /Others                     # Project deliverables
+│   ├── HANGMAN_Demo_Video.mp4  # Gameplay demonstration video
+│   ├── Hangman_Presentation.pptx # Project presentation slides
+│   └── Hang_Report.pdf         # Final project report
 ├── /src                        # Program source files
 │   ├── auth.c                  # Registration and login logic
 │   ├── auth.h                  # Registration and login declarations
@@ -56,7 +60,8 @@
 │   └── word.h                  # Word types and declarations
 ├── Hangman.exe                 # Prebuilt Windows executable
 ├── Makefile                    # Build configuration
-└── README.md                   # Project documentation
+├── README.md                   # Project documentation
+└── requirements.txt            # Required tools and libraries 
 ```
 
 
@@ -68,7 +73,7 @@ keep `Hangman.exe`, `Assets/`, and `data/` together, then run `Hangman.exe` from
 
 ## Download the Windows release
 
-[Download the Windows release](https://github.com/rens-07/cse115-group03/releases/tag/v1.0.0), extract the ZIP, and run `Hangman.exe`.
+[Download the Windows release](https://github.com/rens-07/cse115-group03/releases/tag/v1.0.1), extract the ZIP, and run `Hangman.exe`.
 
 
 ## Installation
