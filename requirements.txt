@@ -1,0 +1,18 @@
+Project requirements
+
+Tools: 
+- GCC C compiler
+- GNU Make (mingw32-make)
+
+
+Libraries:
+- raylib 5.0.0
+
+
+Standard C headers (included with GCC):
+- stdio.h
+- stdlib.h
+- string.h
+- ctype.h
+- time.h
+- stddef.h
